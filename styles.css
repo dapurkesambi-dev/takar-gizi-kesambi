@@ -1699,3 +1699,6 @@ body.hp #hpv .sig-btns .btn { min-height: 34px !important; font-size: 12.5px !im
 .tg-lbl { display: block; font-size: 12px; color: #5d6b67; margin: 6px 0 4px; font-weight: 600; }
 .tg-cap { width: 100%; min-height: 190px; font: 13px/1.45 ui-monospace, Menlo, monospace; border: 1px solid #dfe7e4; border-radius: 8px; padding: 8px; box-sizing: border-box; }
 .tg-dlg .tg-cap { height: 200px !important; min-height: 200px !important; font-size: 12.5px !important; }
+
+.tg-link{margin:8px 0;font-size:13px}.tg-link summary{cursor:pointer;color:#0f766e;font-weight:600;padding:4px 0}
+.tg-link input{width:100%;box-sizing:border-box;font-size:16px;padding:8px;border:1px solid #cbd5d1;border-radius:8px;margin:6px 0}

@@ -2392,13 +2392,15 @@ ${totalInputsHtml(b)}
     return nm.replace(/[\\/:*?"<>|]/g, '-').replace(/\s+/g, ' ').trim().slice(0, 120);
   }
   /* ---------- TARIK DATA: PDF + arsip Google Drive (pola MPM) + bagikan WhatsApp ---------- */
-  const GS_URL = () => String(window.TG_GS_URL || '').trim(); // Apps Script mandiri TakarGizi (isi di config.js)
+  const GS_URL = () => String(window.TG_GS_URL || 'https://script.google.com/macros/s/AKfycbyjqEOU67BNQu718s4tUb9WSlStzZWcvdoFOXuxzfL8YW3i_jGxjYiNu6efds5SEGTl/exec').trim(); // Apps Script mandiri TakarGizi (isi di config.js)
   const b64Blob = blob => new Promise((ok, no) => { const f = new FileReader(); f.onload = () => ok(String(f.result).split(',')[1]); f.onerror = no; f.readAsDataURL(blob); });
   function dlgTarik(html) {
     document.querySelectorAll('.tg-dlg').forEach(x => x.remove());
     const m = document.createElement('div'); m.className = 'tg-dlg'; m.innerHTML = `<div class="tg-dlg-box">${html}</div>`;
     document.body.appendChild(m); return m;
   }
+  const FOLDER_BAWAAN = 'https://drive.google.com/drive/folders/1C_N9B3BEDqw7BZnYgfEAKJ8nkyP8gWSc';
+  const FOLDER = () => { try { return localStorage.getItem('tg-folder') || FOLDER_BAWAAN; } catch (e) { return FOLDER_BAWAAN; } };
   function tarikData() {
     if (!cekWajib()) { toast('Isi nama penyusun dan tanda tangan dulu.'); return; }
     const c = calc();
@@ -2407,9 +2409,18 @@ ${totalInputsHtml(b)}
       <div class="tg-note">Setelah kamu menyetujui <b>tarik data</b>, laporan PDF otomatis <b>terekap ke Google Drive</b>.<br>Kalau ada perbaikan, lakukan <b>tarik data ulang</b> — sistem hanya mengambil <b>laporan terakhir</b> yang diinput (versi sebelumnya diberi label ARSIP).</div>
       <div class="tg-file">📄 ${esc(namaFile())}.pdf</div>
       ${GS_URL() ? '<label class="tg-ck"><input type="checkbox" id="tgAr" checked> Arsipkan ke Google Drive</label>' : '<div class="tg-st no"><b>Google Drive belum disambungkan</b><small>Isi TG_GS_URL di config.js dengan URL Apps Script TakarGizi.</small></div><input type="checkbox" id="tgAr" hidden>'}
+      <details class="tg-link"><summary>📁 Folder Google Drive tujuan${FOLDER() === FOLDER_BAWAAN ? ' (bawaan)' : ''}</summary>
+        <input type="url" id="tgUrl" placeholder="Tempel link folder https://drive.google.com/drive/folders/…" value="${esc(FOLDER())}">
+        <button type="button" class="btn ghost" id="tgUrlSave">Simpan folder</button></details>
       <label class="tg-ck"><input type="checkbox" id="tgDl"${GS_URL() ? '' : ' checked'}> Unduh PDF ke perangkat ini</label>
       <div class="tg-act"><button type="button" class="btn ghost" data-x>Batal</button><button type="button" class="btn primary" id="tgGo">Setuju &amp; tarik data</button></div>`);
     m.querySelector('[data-x]').onclick = () => m.remove();
+    m.querySelector('#tgUrlSave').onclick = () => {
+      const v = m.querySelector('#tgUrl').value.trim();
+      if (v && !/drive\.google\.com\/.*folders\/[-\w]{20,}/.test(v)) { toast('Tempel link folder Google Drive (…/drive/folders/…)'); return; }
+      try { v && v !== FOLDER_BAWAAN ? localStorage.setItem('tg-folder', v) : localStorage.removeItem('tg-folder'); } catch (e) {}
+      toast(v && v !== FOLDER_BAWAAN ? 'Folder Drive tersimpan.' : 'Kembali ke folder bawaan.'); m.remove(); tarikData();
+    };
     m.querySelector('#tgGo').onclick = async () => {
       const ar = m.querySelector('#tgAr').checked, dl = m.querySelector('#tgDl').checked;
       m.querySelector('.tg-act').innerHTML = '<div class="tg-busy">Menyiapkan PDF…</div>';
@@ -2420,7 +2431,7 @@ ${totalInputsHtml(b)}
         m.querySelector('.tg-busy').textContent = 'Mengunggah ke Google Drive…';
         try {
           const id = state.identitas;
-          const r = await (await fetch(GS_URL(), { method: 'POST', body: JSON.stringify({ aksi: 'unggah_app', app: 'TAKARGIZI', tanggal: id.tanggal, petugas: id.pic || '', label: tanggalPanjang(id.tanggal).split(',')[0], data: await b64Blob(hasil.blob) }) })).json();
+          const r = await (await fetch(GS_URL(), { method: 'POST', body: JSON.stringify({ aksi: 'unggah_app', app: 'TAKARGIZI', tanggal: id.tanggal, petugas: id.pic || '', label: tanggalPanjang(id.tanggal).split(',')[0], folder: FOLDER(), data: await b64Blob(hasil.blob) }) })).json();
           if (!r.ok) throw new Error(r.pesan || r.err || 'Gagal'); AJ = r.data;
         } catch (e) { AE = !navigator.onLine ? 'tidak ada sinyal' : (e instanceof TypeError ? 'koneksi ke Google gagal' : e.message); }
       }
