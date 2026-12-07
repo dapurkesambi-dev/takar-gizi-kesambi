@@ -2190,7 +2190,13 @@ ${totalInputsHtml(b)}
   function loadLib(src) {
     if (!libCache[src]) libCache[src] = new Promise((ok, fail) => {
       const s = document.createElement('script');
-      s.src = src; s.onload = ok; s.onerror = () => { delete libCache[src]; fail(new Error('Gagal memuat ' + src)); };
+      const CDN = { 'vendor/jspdf.umd.min.js': 'https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js', 'vendor/html2canvas.min.js': 'https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js', 'vendor/exceljs.min.js': 'https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js' };
+      s.src = src; s.onload = ok;
+      s.onerror = () => {
+        const alt = CDN[src.split('?')[0]];
+        if (alt && s.src.indexOf(alt) < 0) { const t = document.createElement('script'); t.src = alt; t.onload = ok; t.onerror = () => { delete libCache[src]; fail(new Error('Gagal memuat ' + src + ' (cek folder vendor di GitHub)')); }; document.head.appendChild(t); return; }
+        delete libCache[src]; fail(new Error('Gagal memuat ' + src));
+      };
       document.head.appendChild(s);
     });
     return libCache[src];
