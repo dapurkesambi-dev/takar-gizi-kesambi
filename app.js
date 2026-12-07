@@ -736,7 +736,7 @@
         <label class="field"><span>Jabatan</span><input type="text" data-ttd="${i}" data-f="jabatan" value="${esc(t.jabatan)}" placeholder="Contoh: Akuntan"></label>
         <label class="field"><span>Nama</span><input type="text" data-ttd="${i}" data-f="nama" value="${esc(t.nama)}"
           placeholder="${i === 0 ? esc(state.identitas.pic || 'Kosongkan untuk ditulis tangan') : 'Kosongkan untuk ditulis tangan'}"></label>
-        ${i === 0 ? `<label class="field"><span>Nomor STR (opsional)</span><input type="text" data-ttd="0" data-f="str" value="${esc(t.str || '')}" placeholder="Nomor Surat Tanda Registrasi ahli gizi"></label>` : ''}
+        ${i === 0 ? `<label class="field"><span>Nomor STR (opsional)</span><input type="text" data-ttd="0" data-f="str" value="${esc(t.str || '')}" placeholder="Nomor STR"></label>` : ''}
       </div>`).join('');
     grid.querySelectorAll('input').forEach(el => el.addEventListener('input', () => {
       state.dok.ttd[+el.dataset.ttd][el.dataset.f] = el.value; save();

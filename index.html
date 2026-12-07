@@ -9,7 +9,7 @@
     var m = 'hp'; try { m = localStorage.getItem('tg-mode-tampilan') || 'hp'; } catch (e) {}
     window.TG_MODE = m;
     var small = Math.min(screen.width || 9999, screen.height || 9999) < 760;
-    if (m === 'desktop' && small) document.querySelector('meta[name="viewport"]').setAttribute('content', 'width=820, initial-scale=' + (Math.min(screen.width, screen.height) / 820).toFixed(3));
+    if (m === 'desktop' && small) document.querySelector('meta[name="viewport"]').setAttribute('content', 'width=1200, initial-scale=' + (Math.min(screen.width, screen.height) / 1200).toFixed(3));
   })();
 </script>
 <title>TakarGizi</title>
@@ -21,7 +21,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=20261208b">
+<link rel="stylesheet" href="styles.css?v=20261208c">
 </head>
 <body>
 <div class="app" id="app">
@@ -225,8 +225,8 @@
 <script src="config.js"></script>
 <script src="data.js"></script>
 <script src="vendor/exceljs.min.js" defer></script>
-<script src="app.js?v=20261208b"></script>
-<script src="tampilan.js?v=20261208b"></script>
+<script src="app.js?v=20261208c"></script>
+<script src="tampilan.js?v=20261208c"></script>
 <script>
   (function(){var l=document.getElementById('modeLbl');if(l)l.textContent=window.TG_MODE==='desktop'?'\uD83D\uDCF1 Mode HP':'\uD83D\uDDA5 Mode desktop';
   var small=Math.min(screen.width||9999,screen.height||9999)<760;var b=document.getElementById('btnMode');if(b&&!small)b.style.display='none';})();

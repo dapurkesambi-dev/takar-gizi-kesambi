@@ -1563,3 +1563,52 @@ html { -webkit-text-size-adjust: 100% !important; text-size-adjust: 100% !import
   body .bahan-list .bahan:not(.cara-total) .porsi:not(:has([data-pcswrap]:not([hidden]))) .porsi-inputs > .field:nth-child(2) { grid-column: 4 / span 2 !important; }
   body .bahan-list .bahan:not(.cara-total) .porsi:not(:has([data-pcswrap]:not([hidden]))) .porsi-inputs > .field:nth-child(3) { grid-column: 6 / span 1 !important; }
 }
+
+/* ===== perbaikan hasil uji berbagai layar (8 Des 2026) ===== */
+/* layar 761–1100 (termasuk "Mode desktop" di HP & tablet): pita isian label di atas, angka tetap muat */
+@media (min-width: 761px) and (max-width: 1100px) {
+  body .bahan-list .bahan .porsi { grid-template-columns: 78px repeat(5, minmax(0, 1fr)) !important; }
+  body .bahan-list .bahan:not(.cara-total) .porsi:has(.po:nth-child(7)) { grid-template-columns: 78px repeat(6, minmax(0, 1fr)) !important; }
+  body .bahan-list .bahan:not(.cara-total) .porsi-inputs > .field { flex-direction: column !important; align-items: stretch !important; gap: 2px !important; padding: 4px 6px !important; }
+  body .bahan-list .bahan:not(.cara-total) .porsi:not(:has([data-pcswrap]:not([hidden]))) .porsi-inputs > .field:nth-child(1) { grid-column: 2 / span 2 !important; }
+  body .bahan-list .bahan:not(.cara-total) .porsi:not(:has([data-pcswrap]:not([hidden]))) .porsi-inputs > .field:nth-child(2) { grid-column: 4 / span 2 !important; }
+  body .bahan-list .bahan:not(.cara-total) .porsi:not(:has([data-pcswrap]:not([hidden]))) .porsi-inputs > .field:nth-child(3) { grid-column: 6 / span 1 !important; }
+  body .bahan .porsi > h3 { font-size: 11.5px !important; padding: 4px 6px !important; white-space: normal !important; }
+  body .bahan-list .bahan .porsi-out dd { font-size: 11px !important; }
+  body .bahan-list .bahan .porsi-out dt { font-size: 9px !important; }
+  body .bahan-list .bahan .porsi-out > .po { padding: 4px 3px !important; }
+  body .bahan .saran, body .bahan [data-saran] { max-width: none !important; }
+  .summary .meter, .summary .meter.meter-head { grid-template-columns: minmax(52px, 1fr) 58px minmax(0, 1.2fr) 38px 44px !important; }
+  .summary .meter > span { padding: 3px 2px !important; font-size: 10px !important; }
+  .summary .meter .meter-label { overflow: visible !important; text-overflow: clip !important; }
+  .summary .meter-head > span { font-size: 8.5px !important; }
+}
+/* HP sangat sempit */
+@media (max-width: 380px) {
+  .pm-row[data-id] { grid-template-columns: minmax(0, 1fr) 78px 54px 24px !important; }
+  .pm-row[data-id] .seg button { font-size: 11px !important; padding: 2px 2px !important; }
+  .stepper .sp-s { font-size: 11px !important; }
+}
+@media (max-width: 360px) {
+  #step1 .grid-3 { grid-template-columns: 1fr !important; }
+}
+/* target sentuh minimal di HP */
+@media (max-width: 760px) {
+  #sigClear, .pm-row[data-id] > .akg-sel { min-height: 32px !important; }
+  details > summary { min-height: 34px; display: flex; align-items: center; }
+}
+/* tablet 761–1023: satu kolom, ringkasan gizi penuh di bawah isian (tidak sempit) */
+@media (min-width: 761px) and (max-width: 1023px) {
+  .layout { grid-template-columns: minmax(0, 1fr) !important; }
+  .summary-col { position: static !important; max-height: none !important; overflow: visible !important; }
+  .summary .meter, .summary .meter.meter-head { grid-template-columns: minmax(0, 1fr) 80px minmax(0, 1.2fr) 56px 60px !important; }
+  .summary .meter > span { font-size: 12px !important; padding: 4px 5px !important; }
+}
+@media (min-width: 761px) {
+  body .bahan-list .bahan:not(.cara-total) .porsi-inputs > .field { flex-direction: column !important; align-items: stretch !important; gap: 2px !important; padding: 4px 8px !important; }
+  body .bahan-list .bahan:not(.cara-total) .porsi:not(:has([data-pcswrap]:not([hidden]))) .porsi-inputs > .field:nth-child(1) { grid-column: 2 / span 2 !important; }
+  body .bahan-list .bahan:not(.cara-total) .porsi:not(:has([data-pcswrap]:not([hidden]))) .porsi-inputs > .field:nth-child(2) { grid-column: 4 / span 1 !important; }
+  body .bahan-list .bahan:not(.cara-total) .porsi:not(:has([data-pcswrap]:not([hidden]))) .porsi-inputs > .field:nth-child(3) { grid-column: 5 / span 1 !important; }
+}
+@media (max-width: 380px) { .pm-row[data-id] { grid-template-columns: minmax(0, 1fr) 72px 60px 24px !important; } }
+#fTanggal { min-width: 0 !important; width: 100% !important; max-width: 100%; box-sizing: border-box; }
