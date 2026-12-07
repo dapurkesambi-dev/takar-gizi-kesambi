@@ -2294,7 +2294,8 @@ ${totalInputsHtml(b)}
         const contentHpx = (ch * PX_MM) / shrink;
         const slices = sliceSection(sec, contentHpx);
         // batas kanvas iPhone/iPad (~16 juta piksel): turunkan resolusi bila lembar sangat panjang
-        const scale = Math.max(1, Math.min(2.2, Math.sqrt(14e6 / (sec.offsetWidth * sec.scrollHeight))));
+        const iOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+        const scale = Math.max(iOS ? 0.6 : 1, Math.min(iOS ? 1.5 : 2.2, Math.sqrt((iOS ? 4e6 : 14e6) / (sec.offsetWidth * sec.scrollHeight))));
         const canvas = await window.html2canvas(sec, { scale, backgroundColor: '#ffffff', logging: false, useCORS: true, windowWidth: Math.max(1200, sec.scrollWidth + 40) });
         const k = canvas.width / sec.offsetWidth;
         slices.forEach(s => {
@@ -2337,7 +2338,8 @@ ${totalInputsHtml(b)}
       if (!(opt && opt.share)) toast(`PDF A4 siap (${pages.length} halaman).`);
     } catch (e) {
       console.error(e);
-      toast('PDF gagal dibuat. Periksa koneksi lalu coba lagi.');
+      if (opt && opt.kembali) throw new Error((e && e.message) || String(e));
+      toast('PDF gagal dibuat: ' + ((e && e.message) || e));
     } finally {
       stage.remove();
       buttons.forEach(b => { b.disabled = false; b.textContent = label; });
