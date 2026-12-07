@@ -2379,9 +2379,9 @@ ${totalInputsHtml(b)}
     if (c.pm.kecil > 0) L.push('*Porsi kecil*', akg('kecil'));
     const rows = (c.rows || []).filter(r => r.nama);
     if (rows.length) {
-      L.push('', '*Bahan (gram bersih per porsi besar / kecil)*');
-      rows.slice(0, 15).forEach(r => L.push(`• ${String(r.nama).split(',')[0].trim()}: ${g1(r.besar.H)} / ${g1(r.kecil.H)} g`));
-      if (rows.length > 15) L.push(`• +${rows.length - 15} bahan lainnya (lihat PDF)`);
+      L.push('', '*Bahan (gram bersih per porsi besar / kecil · total kebutuhan termasuk buffer)*');
+      rows.slice(0, 15).forEach((r, i) => { const kg = (r.besar.N || 0) + (r.kecil.N || 0); L.push(`${i + 1}. ${String(r.nama).split(',')[0].trim()}: ${g1(r.besar.H)} / ${g1(r.kecil.H)} g · *total ${fmt(kg, kg < 10 ? 2 : 1)} kg*`); });
+      if (rows.length > 15) L.push(`+${rows.length - 15} bahan lainnya (lihat PDF)`);
     }
     L.push('', `✍️ ${id.pic || '-'}`);
     let t = L.join('\n');
