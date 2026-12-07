@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<script>
+  /* Pilihan tampilan: "hp" = satu kolom, "desktop" = tampilan laptop diperkecil di HP */
+  (function () {
+    var m = 'hp'; try { m = localStorage.getItem('tg-mode-tampilan') || 'hp'; } catch (e) {}
+    window.TG_MODE = m;
+    var small = Math.min(screen.width || 9999, screen.height || 9999) < 760;
+    if (m === 'desktop' && small) document.querySelector('meta[name="viewport"]').setAttribute('content', 'width=820, initial-scale=' + (Math.min(screen.width, screen.height) / 820).toFixed(3));
+  })();
+</script>
+<title>TakarGizi</title>
+<meta name="description" content="TakarGizi: hitung kebutuhan bahan baku dan verifikasi nilai gizi harian SPPG, lalu cetak lembar A4 atau unduh Excel.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230E7C6B'/%3E%3Ccircle cx='16' cy='16' r='10' fill='%23fff'/%3E%3Cpath d='M16 16 L16 6 A10 10 0 0 1 25.5 13 Z' fill='%23F2B544'/%3E%3Cpath d='M16 16 L25.5 13 A10 10 0 0 1 20 25.2 Z' fill='%23E07A3F'/%3E%3Cpath d='M16 16 L20 25.2 A10 10 0 0 1 6.3 18.5 Z' fill='%236DBE8C'/%3E%3Cpath d='M16 16 L6.3 18.5 A10 10 0 0 1 16 6 Z' fill='%23BFE6DD'/%3E%3Ccircle cx='16' cy='16' r='3.4' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0E7C6B">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css?v=20261208b">
+</head>
+<body>
+<div class="app" id="app">
+  <header class="topbar">
+    <div class="brand">
+      <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8"/><circle cx="16" cy="16" r="10" fill="#fff"/><path d="M16 16 L16 6 A10 10 0 0 1 25.5 13 Z" fill="#F2B544"/><path d="M16 16 L25.5 13 A10 10 0 0 1 20 25.2 Z" fill="#E07A3F"/><path d="M16 16 L20 25.2 A10 10 0 0 1 6.3 18.5 Z" fill="#6DBE8C"/><path d="M16 16 L6.3 18.5 A10 10 0 0 1 16 6 Z" fill="#BFE6DD"/><circle cx="16" cy="16" r="3.4" fill="#fff"/></svg>
+      <div>
+        <h1>TakarGizi</h1>
+        <a class="brand-by" href="https://www.instagram.com/anton_tubagus/" target="_blank" rel="noopener">© 2026 anton_tubagus</a>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <span class="save-state" id="saveState" aria-live="polite">Tersimpan di perangkat ini</span>
+      <button class="btn ghost mode-btn" id="btnMode" type="button" onclick="(function(){var n=window.TG_MODE==='desktop'?'hp':'desktop';try{localStorage.setItem('tg-mode-tampilan',n)}catch(e){};location.replace(location.pathname+'?tampilan='+n+'&t='+Date.now());})()"><span id="modeLbl">Mode</span></button>
+      <button class="btn ghost top-reload" id="btnRefReload" type="button" title="Muat ulang data referensi TKPI & AKG dari spreadsheet"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg><span>Muat ulang data</span></button>
+      <details class="top-menu">
+        <summary class="btn ghost" aria-label="Menu"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Menu</span></summary>
+        <div class="top-menu-list">
+      <a class="btn secondary ref-btn" id="btnRefTop" target="_blank" rel="noopener" title="Buka spreadsheet data referensi (TKPI & AKG)">
+        <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3.5 9.5h17M3.5 15h17M9.5 9.5v11" stroke="currentColor" stroke-width="1.8"/></svg>
+        <span class="ref-btn-label">Sheet referensi</span>
+      </a>
+      <button class="btn ghost" id="btnNew" type="button">Lembar baru</button>
+        </div>
+      </details>
+    </div>
+  </header>
+
+  <main class="layout">
+    <div class="form-col">
+      <nav class="stepper" id="stepper" aria-label="Urutan pengisian">
+        <button type="button" data-go="s1"><span class="sp-no">1</span><span class="sp-t">Identitas</span><span class="sp-s">Identitas</span></button>
+        <button type="button" data-go="s2"><span class="sp-no">2</span><span class="sp-t">Penerima manfaat</span><span class="sp-s">PM</span></button>
+        <button type="button" data-go="s3"><span class="sp-no">3</span><span class="sp-t">Bahan & gramasi</span><span class="sp-s">Bahan</span></button>
+        <button type="button" data-go="s4"><span class="sp-no">4</span><span class="sp-t">Tanda tangan</span><span class="sp-s">TTD</span></button>
+      </nav>
+
+      <section class="step" id="step1" aria-labelledby="s1">
+        <div class="step-head"><span class="step-no">1</span><h2 id="s1">Identitas lembar</h2><span class="step-badge" aria-hidden="true">Isi bagian ini</span></div>
+        <div class="grid-3">
+          <label class="field"><span>Tanggal</span><input type="date" id="fTanggal"></label>
+          <label class="field span-2"><span>Penyusun (ahli gizi) <b class="req">*wajib</b></span><input type="text" id="fPic" class="caps" autocapitalize="characters" placeholder="Nama dan gelar"></label>
+          <label class="field span-3"><span>Menu hari ini</span><textarea id="fMenu" class="caps menu-auto" rows="1" autocapitalize="characters" placeholder="Contoh: nasi putih, ayam bakar, sayur bening, pisang"></textarea></label>
+          <div class="field span-3 sig-field"><span>Tanda tangan penyusun <b class="req">*wajib</b></span>
+            <div class="sig-wrap"><canvas id="sigPad" width="600" height="150" aria-label="Kotak tanda tangan"></canvas>
+              <div class="sig-side"><small>Tanda tangan di kotak ini dengan mouse, pena, atau jari.</small><button type="button" class="btn ghost" id="sigClear">Hapus tanda tangan</button></div></div>
+          </div>
+        </div>
+        <p class="wajib-note" id="wajibNote" hidden>Isi <b>nama penyusun</b> dan <b>tanda tangan</b> dulu untuk membuka pengisian data berikutnya.</p>
+      </section>
+
+      <section class="step" id="step2" aria-labelledby="s2">
+        <div class="step-head"><span class="step-no">2</span><h2 id="s2">Jumlah penerima manfaat</h2><span class="step-badge" aria-hidden="true">Isi bagian ini</span></div>
+        <p class="hint">Tentukan kelompok porsi tiap sasaran. Jumlahnya dipakai untuk menghitung kebutuhan bahan.</p>
+        <div class="pm-saved" id="pmSaved">
+          <div class="pm-mpm"><label class="btn primary" for="mpmFile"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M4 19h16"/></svg> Masukkan PDF MPM</label><input type="file" id="mpmFile" accept="application/pdf,.pdf" hidden><span class="hint">Daftar sasaran & jumlah PM terisi otomatis dari PDF harian/mingguan aplikasi MPM Kesambi.</span></div><div id="mpmInfo"></div>
+          <div class="pm-saved-top"><span class="pm-saved-title">Data PM tersimpan</span><button class="btn text" id="btnPmSave" type="button">Simpan data PM ini</button></div>
+          <div class="pm-chips" id="pmChips"></div>
+          <form class="pm-save-form" id="pmSaveForm" hidden>
+            <input type="text" id="pmSaveName" placeholder="Nama data, misalnya: Senin–Kamis" aria-label="Nama data PM" maxlength="40">
+            <button class="btn primary" type="submit">Simpan</button>
+            <button class="btn ghost" type="button" id="pmSaveCancel">Batal</button>
+          </form>
+        </div>
+        <div class="pm-table" id="pmTable" role="table" aria-label="Jumlah penerima manfaat"></div>
+        <div class="pm-foot">
+          <button class="btn text" id="btnAddPm" type="button">+ Tambah sasaran</button>
+          <div class="pm-totals" id="pmTotals"></div>
+        </div>
+      </section>
+
+      <section class="step" id="step3" aria-labelledby="s3">
+        <div class="step-head"><span class="step-no">3</span><h2 id="s3">Bahan pangan & gramasi</h2><span class="step-badge" aria-hidden="true">Isi bagian ini</span></div>
+        <p class="hint">Cari bahan dari TKPI 2020. Isi takaran untuk porsi besar dan porsi kecil dengan dasar hitung yang paling mudah buatmu, sisanya dihitung otomatis.</p>
+        <div class="bahan-tools">
+          <span class="bt-note"><kbd>Enter</kbd> pindah ke isian berikutnya</span>
+          <span class="bt-warn" id="btWarn" hidden></span>
+        </div>
+        <div id="bahanDaftar" class="bahan-daftar" hidden></div>
+        <div id="bahanList" class="bahan-list"></div>
+        <div class="bahan-actions">
+          <button class="btn add-bahan" id="btnAddBahan" type="button">+ Tambah bahan</button>
+          <button class="btn add-bahan" id="btnImport" type="button">Tempel daftar bahan</button>
+        </div>
+        <details class="ps-wrap">
+          <summary class="btn secondary ps-btn"><svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3.5" y="4" width="17" height="16" rx="2"/><path d="M3.5 9h17M3.5 14.5h17M9.5 9v11"/></svg>Lihat kebutuhan bahan per sekolah / pos</summary>
+          <div id="perSekolah"></div>
+        </details>
+      </section>
+
+      <section class="step" id="step4" aria-labelledby="s4">
+        <div class="step-head"><span class="step-no">4</span><h2 id="s4">Catatan & tanda tangan</h2><span class="step-badge" aria-hidden="true">Isi bagian ini</span></div>
+        <label class="field"><span>Catatan (satu baris satu catatan, misalnya alasan bila gizi belum sesuai)</span>
+          <textarea id="fCatatan" rows="4" placeholder="Tulis catatan di sini"></textarea></label>
+        <div class="ttd-grid" id="ttdGrid"></div>
+        <details class="kop">
+          <summary>Kop dokumen</summary>
+          <div class="grid-3">
+            <label class="field span-3"><span>Baris 1</span><input type="text" id="fKop1"></label>
+            <label class="field span-3"><span>Baris 2</span><input type="text" id="fKop2"></label>
+            <label class="field span-3"><span>Judul dokumen</span><input type="text" id="fJudul"></label>
+            <label class="field"><span>Tempat tanda tangan</span><input type="text" id="fTempat" placeholder="Nama kota, boleh dikosongkan"></label>
+            <label class="field span-2"><span>Nomor dokumen</span><input type="text" id="fNomor" placeholder="Kosongkan untuk nomor otomatis (TG-tanggal-kode)"></label>
+            <div class="field span-3 logo-field"><span>Logo kop (opsional, tampil di kiri kop)</span>
+              <div class="logo-row">
+                <div class="logo-prev" id="logoPrev"></div>
+                <label class="btn secondary logo-pick">Pilih gambar logo<input type="file" id="fLogo" accept="image/png,image/jpeg,image/webp" hidden></label>
+                <button class="btn ghost" id="btnLogoDel" type="button" hidden>Hapus logo</button>
+                <button class="btn ghost" id="btnLogoDef" type="button" hidden>Pakai logo BGN</button>
+              </div>
+              <small class="logo-note">Bawaan: logo BGN. Bisa diganti dengan logo lain atau dihapus. Disimpan di perangkat ini.</small>
+            </div>
+          </div>
+        </details>
+        <details class="kop">
+          <summary>Cadangan data</summary>
+          <p class="hint" style="margin-left:0">Data tersimpan di browser perangkat ini. Unduh cadangan secara berkala agar tidak hilang saat ganti HP atau riwayat browser dihapus. File cadangan berisi isian lembar, kop, logo, dan Data PM tersimpan.</p>
+          <div class="ref-actions">
+            <button class="btn secondary" id="btnBackup" type="button">Unduh cadangan</button>
+            <label class="btn ghost">Pulihkan dari cadangan<input type="file" id="fRestore" accept="application/json,.json" hidden></label>
+          </div>
+          <div class="restore-ask" id="restoreAsk" hidden>
+            <p></p>
+            <div class="ref-actions"><button class="btn primary" id="restoreYes" type="button">Ya, ganti dengan cadangan</button><button class="btn ghost" id="restoreNo" type="button">Batal</button></div>
+          </div>
+        </details>
+        <details class="kop">
+          <summary>Data referensi (TKPI & AKG)</summary>
+          <p class="ref-status" id="refStatus" aria-live="polite"></p>
+          <p class="hint" style="margin-left:0">Data diambil dari Google Sheets setiap kali aplikasi dibuka, dengan susunan sama seperti sheet REF_ di Excel. Bahan baru ditambahkan di baris paling bawah tab REF_TKPI, lalu tekan muat ulang.</p>
+          <div class="ref-actions">
+            <a class="btn secondary" id="refLink" target="_blank" rel="noopener">Buka spreadsheet</a>
+          </div>
+        </details>
+      </section>
+    </div>
+
+    <aside class="summary-col" id="summaryCol" aria-label="Ringkasan gizi">
+      <div class="summary">
+        <div class="sheet-head"><strong>Ringkasan gizi</strong><button class="btn ghost" id="btnSheetClose" type="button">Tutup</button></div>
+        <div class="sum-pm">
+          <div class="sum-pm-row">
+            <div id="sumChart" class="sum-chart" aria-hidden="true"></div>
+            <div><div><span class="sum-num" id="sumTotal">0</span><span class="sum-unit">penerima manfaat</span></div>
+            <div class="sum-split" id="sumSplit"></div></div>
+          </div>
+        </div>
+
+        <div class="verif" id="verifBesar"></div>
+        <div class="verif" id="verifKecil"></div>
+
+        <div class="actions">
+          <button class="btn primary" id="btnPreview" type="button">Pratinjau & cetak A4</button>
+          <button class="btn secondary" id="btnExcel" type="button">Unduh Excel</button>
+        </div>
+      </div>
+    </aside>
+  </main>
+  <footer class="credit">
+    <span>TakarGizi · takaran bahan & gizi per porsi SPPG</span>
+    <span>© 2026 <a href="https://www.instagram.com/anton_tubagus/" target="_blank" rel="noopener">anton_tubagus</a></span>
+    <small class="credit-disc">TakarGizi adalah alat bantu hitung. Ketepatan data dan keputusan gizi tetap menjadi tanggung jawab ahli gizi penyusun.</small>
+  </footer>
+
+  <div class="sheet-backdrop" id="sheetBackdrop" hidden></div>
+  <div class="mobile-bar">
+    <button class="btn ghost gizi-btn" id="btnGizi" type="button" aria-controls="summaryCol" aria-expanded="false">Gizi <span class="badge" id="giziBadge"></span></button>
+    <button class="btn secondary" id="btnExcelM" type="button">Excel</button>
+    <button class="btn primary" id="btnPreviewM" type="button">Cetak A4</button>
+  </div>
+</div>
+
+<div class="preview" id="preview" hidden>
+  <div class="preview-bar">
+    <div><strong>Pratinjau lembar A4</strong><div class="preview-hint">Unduh PDF A4 menghasilkan ukuran dan tata letak yang sama di HP, tablet, maupun komputer. Buka PDF-nya lalu cetak dengan skala 100% / "Ukuran sebenarnya".</div></div>
+    <div class="preview-actions">
+      <button class="btn ghost light" id="btnClose" type="button">Kembali</button>
+      <button class="btn ghost light desk-only" id="btnPrint" type="button">Cetak langsung</button>
+      <button class="btn primary" id="btnPdf" type="button">Unduh PDF A4</button>
+    </div>
+  </div>
+  <div class="preview-scroll"><div id="docPreview"></div></div>
+</div>
+
+<dialog class="imp-dlg" id="importDlg" aria-labelledby="impTitle">
+  <h2 id="impTitle">Tempel daftar bahan</h2>
+  <p class="hint" style="margin:0">Salin baris dari Excel (kolom bahan, kuantitas, satuan; kolom harga diabaikan), lalu tempel di sini. Pakai jumlah bahan yang benar-benar diolah dan disajikan. Tiap bahan diisi dengan cara "Isi total bahan" dan dipecah otomatis ke porsi besar dan porsi kecil.</p>
+  <textarea id="importText" rows="7" placeholder="Beras	175	Kg&#10;Ayam parking	2950	Pcs&#10;Kol	30	Kg"></textarea>
+  <div id="importPreview" class="imp-preview"></div>
+  <label class="imp-check"><input type="checkbox" id="importReplace" checked> Ganti semua bahan yang ada sekarang</label>
+  <div class="imp-actions">
+    <button class="btn ghost" id="importCancel" type="button">Batal</button>
+    <button class="btn secondary" id="importRead" type="button">Baca daftar</button>
+    <button class="btn primary" id="importApply" type="button" disabled>Masukkan bahan</button>
+  </div>
+</dialog>
+
+<div id="printRoot" class="print-root" aria-hidden="true"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="config.js"></script>
+<script src="data.js"></script>
+<script src="vendor/exceljs.min.js" defer></script>
+<script src="app.js?v=20261208b"></script>
+<script src="tampilan.js?v=20261208b"></script>
+<script>
+  (function(){var l=document.getElementById('modeLbl');if(l)l.textContent=window.TG_MODE==='desktop'?'\uD83D\uDCF1 Mode HP':'\uD83D\uDDA5 Mode desktop';
+  var small=Math.min(screen.width||9999,screen.height||9999)<760;var b=document.getElementById('btnMode');if(b&&!small)b.style.display='none';})();
+</script>
+</body>
+</html>
