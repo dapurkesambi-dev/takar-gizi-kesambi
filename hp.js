@@ -53,17 +53,21 @@
     <section class="xpane" data-tab="pm"></section>
     <section class="xpane" data-tab="bahan">
       <div class="xcard"><div class="xsec"><span>BAHAN</span><span>bersih besar / kecil · kkal besar</span></div><div id="xBahan"></div></div>
-      <div class="xadd"><button type="button" id="xAddBahan" class="xbtn p">+ Tambah bahan</button><button type="button" id="xImport" class="xbtn">Tempel daftar</button></div>
+      <div class="xadd one"><button type="button" id="xAddBahan" class="xbtn p">+ Tambah bahan</button></div>
     </section>
     <section class="xpane" data-tab="gizi"><div class="xcard summary" id="xSummary"></div></section>
-    <section class="xpane" data-tab="cetak"><div class="xcard xact" id="xActions"></div></section>
+    <section class="xpane" data-tab="cetak">
+      <div class="xcard xact" id="xActions">
+        <button type="button" class="xbtn wa" id="xWA">🖊 Tarik data · arsip Drive + bagikan WhatsApp</button>
+        <button type="button" class="xbtn" id="xPdf">Unduh PDF</button>
+      </div></section>
     <nav class="xnav">${TABS.map(([k, l]) => `<button type="button" data-t="${k}">${IC[k]}<span>${l}</span></button>`).join('')}</nav>
     <div class="xsheet" id="xSheet" hidden>
       <div class="xsh-bg" data-close></div>
       <div class="xsh-panel" role="dialog" aria-label="Edit bahan">
         <div class="xsh-head"><span class="xsh-grab"></span><b id="xShTitle">Edit bahan</b><button type="button" class="xsh-x" data-close aria-label="Tutup">${IC.x}</button></div>
         <div class="xsh-body bahan-list" id="xShBody"></div>
-        <div class="xsh-foot"><button type="button" class="xbtn p" data-close>Selesai</button></div>
+        <div class="xsh-foot"><button type="button" class="xbtn del" id="xDel">Hapus bahan</button><button type="button" class="xbtn p" data-close>Selesai</button></div>
       </div>
     </div>`;
   document.body.insertBefore(v, document.body.firstChild);
@@ -76,6 +80,8 @@
   const psWrap = $('.ps-wrap'); if (psWrap) pane('bahan').appendChild(psWrap);
   mv('.sum-pm', $('#xSummary')); mv('#verifBesar', $('#xSummary')); mv('#verifKecil', $('#xSummary'));
   mv('#btnPreview', $('#xActions')); mv('#btnExcel', $('#xActions'));
+  $('#xWA').addEventListener('click', () => { if (window.TG_tarikData) window.TG_tarikData(); });
+  $('#xPdf').addEventListener('click', () => { if (window.TG_unduhPdf) window.TG_unduhPdf(); });
   mv('#step4', pane('cetak'));
 
   /* ---------- tab ---------- */
@@ -134,6 +140,29 @@
     $('#xShTitle').textContent = `Bahan ${i + 1}`;
   }
   sheet.addEventListener('click', e => { if (e.target.closest('[data-close]')) closeSheet(); });
+  $('#xDel').addEventListener('click', () => {
+    const card = shBody.querySelector('.bahan'); if (!card) return;
+    const nm = ((card.querySelector('[data-f="nama"]') || {}).value || 'bahan ini').trim();
+    if (!confirm(`Hapus ${nm}?`)) return;
+    const del = card.querySelector('[data-del]'); if (del) del.click();
+  });
+  /* pratinjau A4: pas selebar layar HP (pakai skala, bukan zoom) */
+  const prev = $('#docPreview');
+  function fitHP() {
+    const box = document.querySelector('.preview-scroll'); if (!box || $('#preview').hidden) return;
+    const avail = box.clientWidth - 16;
+    prev.querySelectorAll('.page').forEach(p => {
+      p.style.zoom = ''; p.style.transform = '';
+      const w = p.offsetWidth, h = p.offsetHeight, z = Math.min(1, avail / w);
+      let wr = p.parentElement.classList.contains('x-pw') ? p.parentElement : null;
+      if (!wr) { wr = document.createElement('div'); wr.className = 'x-pw'; p.parentNode.insertBefore(wr, p); wr.appendChild(p); }
+      p.style.transform = `scale(${z})`; p.style.transformOrigin = 'top left';
+      wr.style.width = (w * z) + 'px'; wr.style.height = (h * z) + 'px';
+    });
+  }
+  new MutationObserver(() => setTimeout(fitHP, 30)).observe(prev, { childList: true });
+  new MutationObserver(() => setTimeout(fitHP, 30)).observe($('#preview'), { attributes: true, attributeFilter: ['hidden'] });
+  window.addEventListener('resize', () => setTimeout(fitHP, 60));
   // daftar bahan digambar ulang oleh aplikasi (tambah/hapus/impor): sesuaikan isi lembar
   new MutationObserver(() => {
     if (moving || !openId) return;
@@ -153,7 +182,6 @@
       if (last) { openSheet(last.dataset.id); const n = shBody.querySelector('[data-f="nama"]'); if (n) n.focus(); }
     }, 60);
   });
-  $('#xImport').addEventListener('click', () => { const b = $('#btnImport'); if (b) b.click(); });
 
   /* ---------- isi daftar & ringkasan ---------- */
   const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));

@@ -21,8 +21,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=20261208i">
-<link rel="stylesheet" href="hp.css?v=20261208i">
+<link rel="stylesheet" href="styles.css?v=20261208n">
+<link rel="stylesheet" href="hp.css?v=20261208n">
 </head>
 <body>
 <div class="app" id="app">
@@ -68,7 +68,7 @@
           <label class="field span-3"><span>Menu hari ini</span><textarea id="fMenu" class="caps menu-auto" rows="1" autocapitalize="characters" placeholder="Contoh: nasi putih, ayam bakar, sayur bening, pisang"></textarea></label>
           <div class="field span-3 sig-field"><span>Tanda tangan penyusun <b class="req">*wajib</b></span>
             <div class="sig-wrap"><canvas id="sigPad" width="600" height="150" aria-label="Kotak tanda tangan"></canvas>
-              <div class="sig-side"><small>Tanda tangan di kotak ini dengan mouse, pena, atau jari.</small><button type="button" class="btn ghost" id="sigClear">Hapus tanda tangan</button></div></div>
+              <div class="sig-side"><small>Tanda tangan di kotak ini dengan mouse, pena, atau jari.</small><span class="sig-btns"><label class="btn ghost sig-gal">Ambil dari galeri<input type="file" id="sigFile" accept="image/*" hidden></label><button type="button" class="btn ghost" id="sigClear">Hapus tanda tangan</button></span></div></div>
           </div>
         </div>
         <p class="wajib-note" id="wajibNote" hidden>Isi <b>nama penyusun</b> dan <b>tanda tangan</b> dulu untuk membuka pengisian data berikutnya.</p>
@@ -176,6 +176,7 @@
         <div class="verif" id="verifKecil"></div>
 
         <div class="actions">
+          <button class="btn tg-tarik" id="btnTarik" type="button" onclick="window.TG_tarikData&&window.TG_tarikData()">🖊 Tarik data (arsip Drive + WhatsApp)</button>
           <button class="btn primary" id="btnPreview" type="button">Pratinjau & cetak A4</button>
           <button class="btn secondary" id="btnExcel" type="button">Unduh Excel</button>
         </div>
@@ -227,9 +228,9 @@
 <script src="config.js"></script>
 <script src="data.js"></script>
 <script src="vendor/exceljs.min.js" defer></script>
-<script src="app.js?v=20261208i"></script>
-<script src="tampilan.js?v=20261208i"></script>
-<script src="hp.js?v=20261208i"></script>
+<script src="app.js?v=20261208n"></script>
+<script src="tampilan.js?v=20261208n"></script>
+<script src="hp.js?v=20261208n"></script>
 <script>
   (function(){var l=document.getElementById('modeLbl');if(l)l.textContent=window.TG_MODE==='desktop'?'\uD83D\uDCF1 Mode HP':'\uD83D\uDDA5 Mode desktop';
   var small=Math.min(screen.width||9999,screen.height||9999)<760;var b=document.getElementById('btnMode');if(b&&!small)b.style.display='none';})();

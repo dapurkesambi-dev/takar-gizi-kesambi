@@ -1390,6 +1390,18 @@
     const selesai = () => { if (!drawing) return; drawing = false; if (moved) { t0().sig = cv.toDataURL('image/png'); cv.classList.add('ada'); save(); cekWajib(); } };
     cv.addEventListener('pointerup', selesai); cv.addEventListener('pointercancel', selesai); cv.addEventListener('pointerleave', selesai);
     $('#sigClear').addEventListener('click', () => { delete t0().sig; gambarUlang(); save(); cekWajib(); });
+    const sf = $('#sigFile');
+    if (sf) sf.addEventListener('change', () => {
+      const file = sf.files && sf.files[0]; sf.value = ''; if (!file) return;
+      const rd = new FileReader();
+      rd.onload = () => { const im = new Image(); im.onload = () => {
+        ctx.clearRect(0, 0, cv.width, cv.height); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, cv.width, cv.height);
+        const sc = Math.min(cv.width / im.width, cv.height / im.height), w = im.width * sc, h = im.height * sc;
+        ctx.drawImage(im, (cv.width - w) / 2, (cv.height - h) / 2, w, h);
+        t0().sig = cv.toDataURL('image/png'); cv.classList.add('ada'); save(); cekWajib(); toast('Tanda tangan diambil dari galeri.');
+      }; im.onerror = () => toast('Gambar tidak bisa dibaca. Coba foto lain (JPG/PNG).'); im.src = rd.result; };
+      rd.readAsDataURL(file);
+    });
     gambarUlang();
     cv.style.touchAction = 'none';
   }
@@ -1947,7 +1959,7 @@ ${totalInputsHtml(b)}
 
   // batang horizontal berpasangan (porsi besar & kecil) dengan pita target
   function barsPair(rows, opt) {
-    const W = 700, top = 30, rowH = 40, left = 150, right = 70;
+    const W = 700, top = 30, rowH = 40, left = 150, right = 110;
     const H = top + rows.length * rowH + 30;
     const maxV = Math.min(opt.cap || Infinity, Math.max(opt.minMax, ...rows.flatMap(r => [r.b, r.k].filter(v => v != null)))) * 1.08;
     const X = v => left + Math.min(v, maxV) / maxV * (W - left - right);
@@ -1959,9 +1971,10 @@ ${totalInputsHtml(b)}
       g += `<text x="${left - 8}" y="${y + 20}" text-anchor="end" ${SVG_FONT} font-size="11.5" fill="#1F2B2D">${xe(r.label)}</text>`;
       [['b', '#2D6CB0', y + 4, r.bandB], ['k', '#B25E12', y + 20, r.bandK]].forEach(([key, col, yy, band]) => {
         const v = r[key]; if (v == null) return;
-        if (band) g += `<rect x="${X(band[0])}" y="${yy - 2}" width="${Math.max(X(band[1]) - X(band[0]), 1.5)}" height="16" fill="#1E7B45" fill-opacity="0.22" stroke="#1E7B45" stroke-width="1.2" stroke-dasharray="3 2"/>`;
+        if (band) g += `<rect x="${X(band[0])}" y="${yy - 1}" width="${Math.max(X(band[1]) - X(band[0]), 1.5)}" height="13" fill="#1E7B45" fill-opacity="0.18" stroke="${col}" stroke-width="1.2" stroke-dasharray="3 2"/>`;
+        const std = r['std' + key.toUpperCase()];
         g += `<rect x="${left}" y="${yy + 1}" width="${Math.max(X(v) - left, 1)}" height="10" rx="2" fill="${col}" fill-opacity="0.92"/>
-          <text x="${Math.min(X(v), W - right) + 4}" y="${yy + 10}" ${SVG_FONT} font-size="10.5" fill="#1F2B2D">${fmt(v, 0)}${opt.unit}${v > maxV ? ' ›' : ''}</text>`;
+          <text x="${Math.min(X(v), W - right) + 4}" y="${yy + 10}" ${SVG_FONT} font-size="10.5" fill="#1F2B2D">${fmt(v, 0)}${opt.unit}${v > maxV ? ' ›' : ''}${std ? ` <tspan fill="${col}" font-size="9.5">(std ${std})</tspan>` : ''}</text>`;
       });
     });
     if (opt.refLine != null) g += `<line x1="${X(opt.refLine)}" y1="${top - 8}" x2="${X(opt.refLine)}" y2="${H - 26}" stroke="#1E7B45" stroke-width="1.5" stroke-dasharray="4 3"/>`;
@@ -1981,7 +1994,7 @@ ${totalInputsHtml(b)}
       const b = c.standar.besar[i], kc = c.standar.kecil[i];
       if (!b.std && !b.akt && !kc.std && !kc.akt) return null;
       const p = x => (x.gStd ? x.g / x.gStd * 100 : null);
-      return { label, b: p(b), k: p(kc), bandB: b.gStd ? [90, 110] : null, bandK: kc.gStd ? [90, 110] : null };
+      return { label, b: p(b), k: p(kc), bandB: b.gStd ? [90, 110] : null, bandK: kc.gStd ? [90, 110] : null, stdB: b.gStd ? `${fmt(b.gStd, 0)} g` : '', stdK: kc.gStd ? `${fmt(kc.gStd, 0)} g` : '' };
     }).filter(Boolean);
     return barsPair(rows, { minMax: 120, cap: 200, step: 50, unit: '%', bandLabel: 'Sesuai standar (90–110%)', refLine: 100 });
   }
@@ -2249,7 +2262,7 @@ ${totalInputsHtml(b)}
       return 'SPPGDATA:' + btoa(unescape(encodeURIComponent(JSON.stringify(P)))) + ':SPPGEND';
     } catch (e) { console.error(e); return ''; }
   }
-  async function exportPdf(btn) {
+  async function exportPdf(btn, opt) {
     if (window.GIZI_PREVIEW) { toast('Unduh PDF aktif setelah aplikasi dipasang di Netlify.'); return; }
     const buttons = [btn].filter(Boolean);
     const label = btn ? btn.textContent : '';
@@ -2316,10 +2329,12 @@ ${totalInputsHtml(b)}
         pdf.setFont('helvetica', 'normal'); pdf.setFontSize(6); pdf.setTextColor(140);
         pdf.text(CREDIT, p.f.w / 2, fy + 3.6, { align: 'center' });
       });
-      const nama = `TakarGizi ${nomorDok()}`.replace(/[\\/:*?"<>|]/g, '-');
+      const nama = namaFile();
       pdf.setProperties({ title: nama, author: 'anton_tubagus', creator: 'TakarGizi · © 2026 anton_tubagus' , subject: paketTakarGizi() });
-      pdf.save(nama + '.pdf');
-      toast(`PDF A4 tersimpan (${pages.length} halaman).`);
+      const blobPdf = pdf.output('blob');
+      if (opt && opt.kembali) return { blob: blobPdf, nama: nama + '.pdf', halaman: pages.length };
+      await simpanFile(blobPdf, nama + '.pdf', 'application/pdf', opt && opt.share ? captionWA(calc()) : null);
+      if (!(opt && opt.share)) toast(`PDF A4 siap (${pages.length} halaman).`);
     } catch (e) {
       console.error(e);
       toast('PDF gagal dibuat. Periksa koneksi lalu coba lagi.');
@@ -2328,6 +2343,106 @@ ${totalInputsHtml(b)}
       buttons.forEach(b => { b.disabled = false; b.textContent = label; });
     }
   }
+
+
+  /* ---------- simpan / bagikan file (HP: lewat menu bagikan; laptop: unduh) ---------- */
+  const diHP = () => document.body.classList.contains('hp') || /iPhone|iPad|Android/i.test(navigator.userAgent);
+  async function simpanFile(blob, nama, tipe, teks) {
+    const file = (() => { try { return new File([blob], nama, { type: tipe }); } catch (e) { return null; } })();
+    if ((teks || diHP()) && file && navigator.canShare && navigator.canShare({ files: [file] })) {
+      try { await navigator.share(teks ? { files: [file], text: teks, title: nama } : { files: [file], title: nama }); return; }
+      catch (e) { if (e && e.name === 'AbortError') return; }
+    }
+    if (teks) { try { await navigator.clipboard.writeText(teks); toast('Caption disalin. File diunduh — lampirkan di WhatsApp lalu tempel caption.'); } catch (e) {} }
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a'); a.href = url; a.download = nama; a.rel = 'noopener';
+    document.body.appendChild(a); a.click(); a.remove();
+    if (diHP()) setTimeout(() => { try { window.open(url, '_blank'); } catch (e) {} }, 600);
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+  }
+  function captionWA(c) {
+    const id = state.identitas, f0 = n => fmt(n, 0), L = [];
+    const tgl = tanggalPanjang(id.tanggal);
+    L.push('*LAPORAN TAKARGIZI*');
+    L.push(`📅 ${tgl}`);
+    if (id.menu) L.push(`🍽️ ${String(id.menu).trim()}`);
+    L.push(`👥 PM ${f0(c.total)} (besar ${f0(c.pm.besar)} · kecil ${f0(c.pm.kecil)})`);
+    const rows = (c.rows || []).filter(r => r.nama);
+    if (rows.length) {
+      L.push('', '*Kebutuhan bahan (kg, termasuk buffer)*');
+      rows.slice(0, 10).forEach(r => { const kg = (r.besar.N || 0) + (r.kecil.N || 0); L.push(`• ${String(r.nama).split(',')[0].trim()}: ${fmt(kg, 1)}`); });
+      if (rows.length > 10) L.push(`• +${rows.length - 10} bahan lainnya (lihat PDF)`);
+    }
+    const st = g => { const v = (c.verif && c.verif[g]) || []; const off = v.filter(x => x.status === 'KURANG' || x.status === 'LEBIH').length; return off ? `${off} zat gizi perlu dicek` : 'sesuai target ✓'; };
+    if (rows.length) L.push('', '*Status gizi*', `Porsi besar: ${st('besar')}`, `Porsi kecil: ${st('kecil')}`);
+    L.push('', `✍️ ${id.pic || '-'}`, `No. ${nomorDok()}`);
+    let t = L.join('\n');
+    if (t.length > 1000) t = t.slice(0, 990) + '…';
+    return t;
+  }
+  window.TG_bagikanWA = () => exportPdf(null, { share: true });
+  window.TG_unduhPdf = () => exportPdf(null);
+  window.TG_unduhExcel = () => exportExcel(null);
+
+
+  /* nama file jelas: "TakarGizi Jumat 4 Desember 2026 - SITI AMINAH" */
+  function namaFile() {
+    const id = state.identitas;
+    const nm = `TakarGizi ${tanggalPanjang(id.tanggal)}${id.pic ? ' - ' + String(id.pic).trim() : ''}`;
+    return nm.replace(/[\\/:*?"<>|]/g, '-').replace(/\s+/g, ' ').trim().slice(0, 120);
+  }
+  /* ---------- TARIK DATA: PDF + arsip Google Drive (pola MPM) + bagikan WhatsApp ---------- */
+  const GS_URL = () => String(window.TG_GS_URL || '').trim(); // Apps Script mandiri TakarGizi (isi di config.js)
+  const b64Blob = blob => new Promise((ok, no) => { const f = new FileReader(); f.onload = () => ok(String(f.result).split(',')[1]); f.onerror = no; f.readAsDataURL(blob); });
+  function dlgTarik(html) {
+    document.querySelectorAll('.tg-dlg').forEach(x => x.remove());
+    const m = document.createElement('div'); m.className = 'tg-dlg'; m.innerHTML = `<div class="tg-dlg-box">${html}</div>`;
+    document.body.appendChild(m); return m;
+  }
+  function tarikData() {
+    if (!cekWajib()) { toast('Isi nama penyusun dan tanda tangan dulu.'); return; }
+    const c = calc();
+    if (!c.rows.some(r => r.nama)) { toast('Isi bahan dulu sebelum menarik data.'); return; }
+    const m = dlgTarik(`<h3>Tarik data laporan</h3>
+      <div class="tg-note">Setelah kamu menyetujui <b>tarik data</b>, laporan PDF otomatis <b>terekap ke Google Drive</b>.<br>Kalau ada perbaikan, lakukan <b>tarik data ulang</b> — sistem hanya mengambil <b>laporan terakhir</b> yang diinput (versi sebelumnya diberi label ARSIP).</div>
+      <div class="tg-file">📄 ${esc(namaFile())}.pdf</div>
+      ${GS_URL() ? '<label class="tg-ck"><input type="checkbox" id="tgAr" checked> Arsipkan ke Google Drive</label>' : '<div class="tg-st no"><b>Google Drive belum disambungkan</b><small>Isi TG_GS_URL di config.js dengan URL Apps Script TakarGizi.</small></div><input type="checkbox" id="tgAr" hidden>'}
+      <label class="tg-ck"><input type="checkbox" id="tgDl"${GS_URL() ? '' : ' checked'}> Unduh PDF ke perangkat ini</label>
+      <div class="tg-act"><button type="button" class="btn ghost" data-x>Batal</button><button type="button" class="btn primary" id="tgGo">Setuju &amp; tarik data</button></div>`);
+    m.querySelector('[data-x]').onclick = () => m.remove();
+    m.querySelector('#tgGo').onclick = async () => {
+      const ar = m.querySelector('#tgAr').checked, dl = m.querySelector('#tgDl').checked;
+      m.querySelector('.tg-act').innerHTML = '<div class="tg-busy">Menyiapkan PDF…</div>';
+      let hasil = null, err = '', AJ = null, AE = '';
+      try { hasil = await exportPdf(null, { kembali: true }); } catch (e) { err = e.message; }
+      if (!hasil) { m.remove(); toast('PDF gagal dibuat. ' + err); return; }
+      if (ar) {
+        m.querySelector('.tg-busy').textContent = 'Mengunggah ke Google Drive…';
+        try {
+          const id = state.identitas;
+          const r = await (await fetch(GS_URL(), { method: 'POST', body: JSON.stringify({ aksi: 'unggah_app', app: 'TAKARGIZI', tanggal: id.tanggal, petugas: id.pic || '', label: tanggalPanjang(id.tanggal).split(',')[0], data: await b64Blob(hasil.blob) }) })).json();
+          if (!r.ok) throw new Error(r.pesan || r.err || 'Gagal'); AJ = r.data;
+        } catch (e) { AE = !navigator.onLine ? 'tidak ada sinyal' : (e instanceof TypeError ? 'koneksi ke Google gagal' : e.message); }
+      }
+      if (dl) await simpanFile(hasil.blob, hasil.nama, 'application/pdf', null);
+      m.remove(); hasilTarik(hasil, ar, AJ, AE, dl);
+    };
+  }
+  function hasilTarik(h, ar, AJ, AE, dl) {
+    const teks = captionWA(calc());
+    const st = [];
+    if (ar) st.push(AJ ? `<div class="tg-st ok"><b>✓ Terekap ke Google Drive</b><small>${esc(AJ.nama)}${AJ.diarsip ? `<br>${AJ.diarsip} versi lama diberi label ARSIP` : ''}</small>${AJ.url ? `<a href="${esc(AJ.url)}" target="_blank" rel="noopener">Buka di Drive ↗</a>` : ''}</div>`
+      : `<div class="tg-st no"><b>✕ Belum terekap ke Google Drive</b><small>${esc(AE)}. Coba tarik data lagi saat ada sinyal.</small></div>`);
+    if (dl) st.push(`<div class="tg-st ok"><b>✓ PDF diunduh</b><small>${esc(h.nama)}</small></div>`);
+    const m = dlgTarik(`<h3>Laporan siap</h3>${st.join('')}
+      <label class="tg-lbl">Caption WhatsApp (${teks.length} karakter)</label><textarea class="tg-cap" readonly>${esc(teks)}</textarea>
+      <div class="tg-act col"><button type="button" class="btn tg-wa" id="tgWA">Bagikan PDF + caption ke grup WhatsApp</button>
+      <div class="tg-row"><button type="button" class="btn ghost" id="tgCopy">Salin caption</button><button type="button" class="btn ghost" data-x>Tutup</button></div></div>`);
+    m.querySelector('[data-x]').onclick = () => m.remove();
+    m.querySelector('#tgCopy').onclick = async () => { try { await navigator.clipboard.writeText(teks); toast('Caption disalin.'); } catch (e) { toast('Gagal menyalin.'); } };
+    m.querySelector('#tgWA').onclick = () => simpanFile(h.blob, h.nama, 'application/pdf', teks);
+  }
+  window.TG_tarikData = tarikData;
 
   /* ---------- export Excel ---------- */
   async function exportExcel(btn) {
@@ -2344,12 +2459,8 @@ ${totalInputsHtml(b)}
       buildSheetGizi(wb, c);
       const buf = await wb.xlsx.writeBuffer();
       const blob = new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = `TakarGizi_${nomorDok()}.xlsx`;
-      document.body.appendChild(a); a.click(); a.remove();
-      setTimeout(() => URL.revokeObjectURL(a.href), 4000);
-      toast('Excel diunduh');
+      await simpanFile(blob, namaFile() + '.xlsx', blob.type, null);
+      toast('Excel siap');
     } catch (e) {
       console.error(e);
       toast('Excel gagal dibuat: ' + e.message);

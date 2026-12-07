@@ -1672,3 +1672,30 @@ html { -webkit-text-size-adjust: 100% !important; text-size-adjust: 100% !import
 }
 .ps-lamp { display: inline-flex; align-items: center; gap: 8px; margin: 8px 0 6px; padding: 6px 10px; border: 1px solid #f0c9a0; background: #fff8f0; border-radius: 8px; font-size: 13px; font-weight: 600; color: #7a4510; cursor: pointer; }
 .ps-lamp input { width: 18px; height: 18px; accent-color: #B7651B; margin: 0; }
+/* tanda tangan: desktop setengah ukuran + tombol ambil dari galeri */
+@media (min-width: 761px) { #sigPad { width: 220px !important; height: 65px !important; } #step1 .sig-wrap { align-items: center !important; } }
+.sig-btns { display: inline-flex; gap: 6px; flex-wrap: wrap; }
+.sig-gal { cursor: pointer; }
+.sig-btns .btn { font-size: 11.5px !important; padding: 3px 10px !important; min-height: 26px !important; }
+body.hp #hpv .sig-btns .btn { min-height: 34px !important; font-size: 12.5px !important; }
+/* tarik data */
+.actions .tg-tarik { grid-column: 1 / -1; background: #25D366 !important; border-color: #25D366 !important; color: #fff !important; font-weight: 700; }
+.tg-dlg { position: fixed; inset: 0; z-index: 200; background: rgba(15,30,26,.45); display: flex; align-items: center; justify-content: center; padding: 14px; }
+.tg-dlg-box { background: #fff; border-radius: 14px; width: min(480px, 100%); max-height: 92vh; overflow: auto; padding: 16px; box-shadow: 0 12px 40px rgba(0,0,0,.25); font-size: 14px; }
+.tg-dlg-box h3 { margin: 0 0 10px; font-size: 17px; }
+.tg-note { background: #fff7e6; border: 1px solid #f3d9a4; border-radius: 10px; padding: 10px 12px; color: #5c4210; line-height: 1.45; margin-bottom: 10px; }
+.tg-file { font-size: 12.5px; color: #34423e; background: #f3f6f5; border-radius: 8px; padding: 7px 10px; margin-bottom: 8px; word-break: break-word; }
+.tg-ck { display: flex; align-items: center; gap: 8px; padding: 6px 0; font-weight: 600; }
+.tg-ck input { width: 18px; height: 18px; accent-color: #0E7C6B; margin: 0; }
+.tg-act { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; }
+.tg-act.col { flex-direction: column; align-items: stretch; }
+.tg-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.tg-act .btn { min-height: 42px; }
+.tg-wa { background: #25D366 !important; border-color: #25D366 !important; color: #fff !important; font-weight: 700; }
+.tg-busy { padding: 10px; color: #0E7C6B; font-weight: 600; }
+.tg-st { border-radius: 10px; padding: 9px 11px; margin-bottom: 8px; display: flex; flex-direction: column; gap: 2px; }
+.tg-st.ok { background: #e2f3ea; color: #1c6b45; } .tg-st.no { background: #fdecea; color: #b42318; }
+.tg-st small { color: inherit; opacity: .85; word-break: break-word; } .tg-st a { font-weight: 700; color: inherit; }
+.tg-lbl { display: block; font-size: 12px; color: #5d6b67; margin: 6px 0 4px; font-weight: 600; }
+.tg-cap { width: 100%; min-height: 190px; font: 13px/1.45 ui-monospace, Menlo, monospace; border: 1px solid #dfe7e4; border-radius: 8px; padding: 8px; box-sizing: border-box; }
+.tg-dlg .tg-cap { height: 200px !important; min-height: 200px !important; font-size: 12.5px !important; }

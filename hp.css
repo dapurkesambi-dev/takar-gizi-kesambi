@@ -111,3 +111,21 @@ body.hp #hpv .summary .meter .meter-label { overflow: visible !important; }
 body.hp #hpv #sigPad { height: 150px !important; width: 100% !important; max-width: none !important; }
 body.hp #hpv .sig-wrap { flex-direction: column !important; gap: 6px !important; }
 body.hp #hpv .sig-side { flex-direction: row !important; justify-content: space-between !important; align-items: center !important; max-width: none !important; }
+body.hp #hpv .sig-side { flex-wrap: wrap !important; gap: 6px !important; }
+/* perbaikan 8 Des: tombol bagikan WA, hapus bahan, identitas satu kolom, pratinjau */
+#hpv .xadd.one { grid-template-columns: 1fr; }
+body.hp #hpv .xact { grid-template-columns: 1fr 1fr; }
+#hpv .xbtn.wa { grid-column: 1 / -1; height: 46px; background: #25D366; border-color: #25D366; color: #fff; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 14.5px; }
+#hpv .xbtn.del { background: #fff; border-color: #f1c4bd; color: #b42318; }
+#hpv .xsh-foot { display: grid; grid-template-columns: 1fr 1.4fr; gap: 8px; }
+body.hp #hpv .xact .btn, body.hp #hpv .xact .xbtn { min-height: 42px !important; }
+body.hp #hpv #step1 .grid-3 { display: grid !important; grid-template-columns: 1fr !important; gap: 8px !important; }
+body.hp #hpv #step1 .grid-3 > label.field { display: grid !important; grid-template-columns: 96px minmax(0, 1fr) !important; align-items: center !important; gap: 8px !important; }
+body.hp #hpv #step1 .grid-3 > label.field > span { font-size: 12px !important; line-height: 1.25; }
+body.hp #hpv #step1 .grid-3 > label.field > span .req { display: block; margin: 0 !important; font-size: 10.5px; }
+body.hp #btnPrint { display: none !important; }
+body.hp .preview-scroll { padding: 12px 8px 40px !important; }
+body.hp #docPreview { justify-content: center; }
+body.hp #docPreview .x-pw { overflow: hidden; }
+body.hp #hpv #step1 .grid-3 > label.field > span { white-space: normal !important; overflow: visible !important; text-overflow: clip !important; }
+#hpv .xbtn.wa { font-size: 13.5px; }

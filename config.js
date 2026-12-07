@@ -10,3 +10,8 @@ window.GIZI_CONFIG = {
   tabs: { tkpi: 'REF_TKPI', akg: 'REF_AKG_SASARAN', std: 'REF_STANDAR_PORSI' },
   ranges: { tkpi: 'A4:T5000', akg: 'A4:R200', std: 'A4:K200' },
 };
+
+/* Arsip PDF ke Google Drive (tombol "Tarik data"): URL /exec Apps Script MANDIRI TakarGizi
+ * (file "TakarGizi_Drive.gs"). Kosongkan ("") bila belum dipasang — tarik data tetap bisa
+ * membuat PDF dan membagikannya ke WhatsApp, hanya tanpa arsip Drive. */
+window.TG_GS_URL = 'https://script.google.com/macros/s/AKfycbyjqEOU67BNQu718s4tUb9WSlStzZWcvdoFOXuxzfL8YW3i_jGxjYiNu6efds5SEGTl/exec';
