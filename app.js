@@ -2369,21 +2369,21 @@ ${totalInputsHtml(b)}
     setTimeout(() => URL.revokeObjectURL(url), 60000);
   }
   function captionWA(c) {
-    const id = state.identitas, f0 = n => fmt(n, 0), L = [];
-    const tgl = tanggalPanjang(id.tanggal);
-    L.push('*LAPORAN TAKARGIZI*');
-    L.push(`📅 ${tgl}`);
-    if (id.menu) L.push(`🍽️ ${String(id.menu).trim()}`);
-    L.push(`👥 PM ${f0(c.total)} (besar ${f0(c.pm.besar)} · kecil ${f0(c.pm.kecil)})`);
+    const id = state.identitas, L = [];
+    const g1 = n => (n == null || Number.isNaN(n)) ? '-' : fmt(n, Math.abs(n) < 10 ? 1 : 0);
+    L.push('*LAPORAN TAKARGIZI*', `📅 ${tanggalPanjang(id.tanggal)}`);
+    L.push(`🍽️ *Menu:* ${String(id.menu || '').trim() || '-'}`);
+    const akg = g => { const v = (c.verif && c.verif[g]) || []; return v.length ? [`• Energi: ${fmt(v[0].total, 0)} kkal`, `• Protein: ${fmt(v[1].total, 1)} g`, `• Lemak: ${fmt(v[2].total, 1)} g`, `• Karbohidrat: ${fmt(v[3].total, 1)} g`, `• Serat: ${fmt(v[4].total, 1)} g`].join('\n') : '• -'; };
+    L.push('', '*Nilai gizi per porsi*');
+    if (c.pm.besar > 0) L.push('*Porsi besar*', akg('besar'));
+    if (c.pm.kecil > 0) L.push('*Porsi kecil*', akg('kecil'));
     const rows = (c.rows || []).filter(r => r.nama);
     if (rows.length) {
-      L.push('', '*Kebutuhan bahan (kg, termasuk buffer)*');
-      rows.slice(0, 10).forEach(r => { const kg = (r.besar.N || 0) + (r.kecil.N || 0); L.push(`• ${String(r.nama).split(',')[0].trim()}: ${fmt(kg, 1)}`); });
-      if (rows.length > 10) L.push(`• +${rows.length - 10} bahan lainnya (lihat PDF)`);
+      L.push('', '*Bahan (gram bersih per porsi besar / kecil)*');
+      rows.slice(0, 15).forEach(r => L.push(`• ${String(r.nama).split(',')[0].trim()}: ${g1(r.besar.H)} / ${g1(r.kecil.H)} g`));
+      if (rows.length > 15) L.push(`• +${rows.length - 15} bahan lainnya (lihat PDF)`);
     }
-    const st = g => { const v = (c.verif && c.verif[g]) || []; const off = v.filter(x => x.status === 'KURANG' || x.status === 'LEBIH').length; return off ? `${off} zat gizi perlu dicek` : 'sesuai target ✓'; };
-    if (rows.length) L.push('', '*Status gizi*', `Porsi besar: ${st('besar')}`, `Porsi kecil: ${st('kecil')}`);
-    L.push('', `✍️ ${id.pic || '-'}`, `No. ${nomorDok()}`);
+    L.push('', `✍️ ${id.pic || '-'}`);
     let t = L.join('\n');
     if (t.length > 1000) t = t.slice(0, 990) + '…';
     return t;
