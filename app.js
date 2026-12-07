@@ -2115,7 +2115,7 @@ ${totalInputsHtml(b)}
     return `<section class="page">${head}${ident}${tabA}${gPm}${bahanTab('besar', 'B', esc(kelompok('besar')))}${bahanTab('kecil', 'C', esc(kelompok('kecil')))}</section>
       <section class="page">${tabD}${tabE}${gAkg}${tabE2}${tabE3}${gStd}<div class="keep-together">${tabF}${ttd}</div></section>
       ${lampiranGiziHtml(c)}
-      ${lampiranSekolahHtml(c)}`;
+      ${state.dok && state.dok.lampiranSekolah === false ? '' : lampiranSekolahHtml(c)}`;
   }
 
   // perkecil halaman A4 agar pas selebar layar (HP/tablet), tanpa geser ke samping
@@ -2798,6 +2798,11 @@ ${totalInputsHtml(b)}
     bindMpm();
     bindPintar();
     bindSig();
+    (function () {
+      const cb = document.getElementById('psLampiran'); if (!cb) return;
+      cb.checked = !(state.dok && state.dok.lampiranSekolah === false);
+      cb.addEventListener('change', () => { state.dok.lampiranSekolah = cb.checked; save(); toast(cb.checked ? 'Tabel per sekolah akan ikut di lampiran PDF.' : 'Tabel per sekolah tidak dimasukkan ke lampiran PDF.'); });
+    })();
     $('#btnAddPm').addEventListener('click', () => {
       state.sasaran.push({ id: uid(), nama: '', porsi: 'besar', jumlah: '' });
       renderPm(); update(); save();

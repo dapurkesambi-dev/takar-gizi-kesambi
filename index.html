@@ -21,7 +21,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=20261208c">
+<link rel="stylesheet" href="styles.css?v=20261208i">
+<link rel="stylesheet" href="hp.css?v=20261208i">
 </head>
 <body>
 <div class="app" id="app">
@@ -108,6 +109,7 @@
         </div>
         <details class="ps-wrap">
           <summary class="btn secondary ps-btn"><svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3.5" y="4" width="17" height="16" rx="2"/><path d="M3.5 9h17M3.5 14.5h17M9.5 9v11"/></svg>Lihat kebutuhan bahan per sekolah / pos</summary>
+          <label class="ps-lamp"><input type="checkbox" id="psLampiran" checked> Masukkan tabel ini ke lampiran PDF</label>
           <div id="perSekolah"></div>
         </details>
       </section>
@@ -225,8 +227,9 @@
 <script src="config.js"></script>
 <script src="data.js"></script>
 <script src="vendor/exceljs.min.js" defer></script>
-<script src="app.js?v=20261208c"></script>
-<script src="tampilan.js?v=20261208c"></script>
+<script src="app.js?v=20261208i"></script>
+<script src="tampilan.js?v=20261208i"></script>
+<script src="hp.js?v=20261208i"></script>
 <script>
   (function(){var l=document.getElementById('modeLbl');if(l)l.textContent=window.TG_MODE==='desktop'?'\uD83D\uDCF1 Mode HP':'\uD83D\uDDA5 Mode desktop';
   var small=Math.min(screen.width||9999,screen.height||9999)<760;var b=document.getElementById('btnMode');if(b&&!small)b.style.display='none';})();

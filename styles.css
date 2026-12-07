@@ -1612,3 +1612,63 @@ html { -webkit-text-size-adjust: 100% !important; text-size-adjust: 100% !import
 }
 @media (max-width: 380px) { .pm-row[data-id] { grid-template-columns: minmax(0, 1fr) 72px 60px 24px !important; } }
 #fTanggal { min-width: 0 !important; width: 100% !important; max-width: 100%; box-sizing: border-box; }
+
+/* ===== DESKTOP "Isi per porsi": satu baris per porsi, judul kolom sekali (ala Excel) ===== */
+@media (min-width: 761px) {
+  #bahanList .bahan:not(.cara-total) .porsi { display: grid !important; grid-template-columns: 150px 96px 72px repeat(5, minmax(0, 1fr)) !important; grid-template-rows: auto auto !important;
+    grid-template-areas: "h n b o1 o2 o3 o4 o5" "m n b o1 o2 o3 o4 o5" !important; grid-auto-flow: row !important; }
+  #bahanList .bahan:not(.cara-total) .porsi:has(.po:nth-child(7)) { grid-template-columns: 150px 96px 72px repeat(6, minmax(0, 1fr)) !important; grid-template-areas: "h n b o1 o2 o3 o4 o5 o6" "m n b o1 o2 o3 o4 o5 o6" !important; }
+  #bahanList .bahan:not(.cara-total) .porsi:has([data-pcswrap]:not([hidden])) { grid-template-columns: 150px 96px 72px 80px repeat(6, minmax(0, 1fr)) !important; grid-template-areas: "h n b p o1 o2 o3 o4 o5 o6" "m n b p o1 o2 o3 o4 o5 o6" !important; }
+  #bahanList .bahan:not(.cara-total) .porsi > h3 { grid-area: h !important; flex-direction: row !important; align-items: baseline !important; gap: 6px; padding: 7px 8px 0 !important; border-right: 1px solid #d6dcd9 !important; white-space: nowrap !important; }
+  #bahanList .bahan:not(.cara-total) .porsi-inputs > .field { grid-column: auto !important; grid-row: auto !important; flex-direction: column !important; align-items: stretch !important; justify-content: center !important; gap: 2px !important; padding: 4px 6px !important; margin: 0 !important; border-right: 1px solid #dce8e3 !important; background: #eef6f2 !important; }
+  #bahanList .bahan:not(.cara-total) .porsi-inputs > .field:nth-child(1) { grid-area: m !important; padding: 3px 8px 7px !important; border-right: 1px solid #d6dcd9 !important; }
+  #bahanList .bahan:not(.cara-total) .porsi[data-g="besar"] > h3, #bahanList .bahan:not(.cara-total) .porsi[data-g="besar"] .porsi-inputs > .field:nth-child(1) { background: #f3f7fc !important; }
+  #bahanList .bahan:not(.cara-total) .porsi[data-g="kecil"] > h3, #bahanList .bahan:not(.cara-total) .porsi[data-g="kecil"] .porsi-inputs > .field:nth-child(1) { background: #fdf6ef !important; }
+  #bahanList .bahan:not(.cara-total) .porsi-inputs > .field:nth-child(1) > span:first-child { display: none !important; }
+  #bahanList .bahan:not(.cara-total) .porsi-inputs > .field:nth-child(1) select { height: 24px !important; min-height: 24px !important; font-size: 11px !important; color: var(--muted) !important; padding: 0 18px 0 6px !important; }
+  #bahanList .bahan:not(.cara-total) .porsi-inputs > .field:nth-child(2) { grid-area: n !important; }
+  #bahanList .bahan:not(.cara-total) .porsi-inputs > .field:nth-child(3) { grid-area: b !important; }
+  #bahanList .bahan:not(.cara-total) .porsi-inputs > .field:nth-child(4) { grid-area: p !important; }
+  #bahanList .bahan:not(.cara-total) .porsi-inputs > .field:nth-child(n+2) > span:first-child { text-align: center !important; }
+  #bahanList .bahan:not(.cara-total) .porsi-out > .po { grid-column: auto !important; grid-row: auto !important; justify-content: center !important; padding: 4px 4px !important; }
+  #bahanList .bahan:not(.cara-total) .porsi-out > .po:nth-child(2) { grid-area: o1 !important; }
+  #bahanList .bahan:not(.cara-total) .porsi-out > .po:nth-child(3) { grid-area: o2 !important; }
+  #bahanList .bahan:not(.cara-total) .porsi-out > .po:nth-child(4) { grid-area: o3 !important; }
+  #bahanList .bahan:not(.cara-total) .porsi-out > .po:nth-child(5) { grid-area: o4 !important; }
+  #bahanList .bahan:not(.cara-total) .porsi-out > .po:nth-child(6) { grid-area: o5 !important; }
+  #bahanList .bahan:not(.cara-total) .porsi-out > .po:nth-child(7) { grid-area: o6 !important; }
+  #bahanList .bahan:not(.cara-total) .porsi > .porsi-out > dt { grid-column: 4 / -1 !important; grid-row: 1 / span 2 !important; }
+  #bahanList .bahan:not(.cara-total) .porsi-out dt { border-bottom: 0 !important; }
+  #bahanList .bahan:not(.cara-total) .porsi-out dd { font-size: 13px !important; }
+  #bahanList .bahan:not(.cara-total) .porsi-out > .po:nth-child(5) dd { color: #0E7C6B !important; }
+  /* judul kolom cukup sekali: di baris porsi besar */
+  #bahanList .bahan:not(.cara-total) .porsi[data-g="kecil"] .porsi-out > .po dt,
+  #bahanList .bahan:not(.cara-total) .porsi[data-g="kecil"] .porsi-inputs > .field:nth-child(n+2) > span:first-child { display: none !important; }
+}
+@media (min-width: 761px) and (max-width: 1100px) {
+  #bahanList .bahan:not(.cara-total) .porsi { grid-template-columns: 112px 84px 64px repeat(5, minmax(0, 1fr)) !important; }
+  #bahanList .bahan:not(.cara-total) .porsi:has(.po:nth-child(7)) { grid-template-columns: 112px 84px 64px repeat(6, minmax(0, 1fr)) !important; }
+  #bahanList .bahan:not(.cara-total) .porsi:has([data-pcswrap]:not([hidden])) { grid-template-columns: 112px 84px 64px 72px repeat(6, minmax(0, 1fr)) !important; }
+  #bahanList .bahan:not(.cara-total) .porsi > h3 { flex-direction: column !important; gap: 0; white-space: normal !important; }
+  #bahanList .bahan:not(.cara-total) .porsi-out dd { font-size: 11.5px !important; }
+}
+@media (min-width: 761px) {
+  #bahanList .bahan:not(.cara-total) .porsi-inputs .unit-wrap { position: relative !important; display: block !important; width: 100% !important; }
+  #bahanList .bahan:not(.cara-total) .porsi-inputs .unit-wrap input { text-align: right !important; padding-right: 22px !important; height: 30px !important; min-height: 30px !important; width: 100% !important; }
+  #bahanList .bahan:not(.cara-total) .porsi-inputs .unit-wrap .unit { position: absolute !important; right: 7px !important; top: 50% !important; transform: translateY(-50%) !important; margin: 0 !important; font-size: 11px !important; line-height: 1 !important; }
+}
+@media (min-width: 761px) { #bahanList .bahan:not(.cara-total) .porsi-inputs .unit-wrap { flex: 0 0 auto !important; height: 30px !important; } }
+/* Dasar hitung disembunyikan: selalu gramasi bersih per porsi (permintaan pengguna 8 Des 2026) */
+.bahan .porsi-inputs > .field:first-child { display: none !important; }
+@media (min-width: 761px) {
+  #bahanList .bahan:not(.cara-total) .porsi > h3 { grid-area: 1 / 1 / 3 / 2 !important; flex-direction: column !important; justify-content: center !important; gap: 1px !important; padding: 6px 10px !important; white-space: nowrap !important; }
+}
+/* kotak tanda tangan desktop lebih besar */
+@media (min-width: 761px) { #sigPad { width: 440px !important; height: 130px !important; max-width: 100% !important; } }
+@media (min-width: 761px) {
+  #step1 .grid-3 > .sig-field { grid-column: 1 / -1 !important; }
+  #step1 .sig-wrap { flex-direction: row !important; flex-wrap: nowrap !important; align-items: flex-end !important; gap: 12px !important; }
+  #step1 .sig-side { max-width: 240px !important; }
+}
+.ps-lamp { display: inline-flex; align-items: center; gap: 8px; margin: 8px 0 6px; padding: 6px 10px; border: 1px solid #f0c9a0; background: #fff8f0; border-radius: 8px; font-size: 13px; font-weight: 600; color: #7a4510; cursor: pointer; }
+.ps-lamp input { width: 18px; height: 18px; accent-color: #B7651B; margin: 0; }

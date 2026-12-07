@@ -1,0 +1,113 @@
+/* TakarGizi — MODE HP (pola aplikasi MPM). Hanya berlaku saat body.hp. */
+#hpv { display: none; }
+body.hp { padding: 0 !important; margin: 0 !important; overflow-x: hidden; background: #f6f8f7 !important; }
+body.hp, body.hp * { -webkit-text-size-adjust: 100% !important; text-size-adjust: 100% !important; }
+body.hp .topbar, body.hp .mobile-bar, body.hp .credit, body.hp #stepper, body.hp .sheet-backdrop { display: none !important; }
+body.hp .layout { position: absolute !important; left: -30000px !important; top: 0; width: 1200px; }
+body.hp #hpv { display: block; width: 100%; box-sizing: border-box; font: 13px/1.4 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; color: #1f2b28;
+  padding: calc(8px + env(safe-area-inset-top)) calc(10px + env(safe-area-inset-right)) calc(84px + env(safe-area-inset-bottom)) calc(10px + env(safe-area-inset-left)); font-variant-numeric: tabular-nums; }
+body.hp #hpv * { box-sizing: border-box; font-family: inherit; }
+body.hp #hpv input, body.hp #hpv select, body.hp #hpv textarea { font-size: 16px !important; }
+
+/* kepala */
+#hpv .xh { position: sticky; top: 0; z-index: 15; background: #fff; border: 1px solid #e3ebe8; border-radius: 12px; padding: 8px 10px; margin-bottom: 8px; }
+#hpv .xt1 { display: flex; align-items: center; gap: 8px; }
+#hpv .xt1 b { font-size: 15px; font-weight: 700; color: #0e7c6b; }
+#hpv .xt1 small { flex: 1; font-size: 11.5px; color: #6b7a76; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#hpv .xmenu { border: 1px solid #dfe7e4; background: #fff; border-radius: 8px; width: 34px; height: 32px; display: flex; align-items: center; justify-content: center; color: #34423e; padding: 0; }
+#hpv .xmenu-list { position: absolute; right: 8px; top: 46px; z-index: 30; background: #fff; border: 1px solid #dfe7e4; border-radius: 10px; box-shadow: 0 8px 24px rgba(20,40,35,.14); padding: 4px; min-width: 220px; }
+#hpv .xmenu-list button { display: block; width: 100%; text-align: left; border: 0; background: none; padding: 10px 12px; font: 500 13.5px 'IBM Plex Sans', system-ui; color: #1f2b28; border-radius: 7px; }
+#hpv .xmenu-list button:active { background: #eef6f2; }
+#hpv .xkp { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; margin-top: 7px; }
+#hpv .xkp > div { background: #f1f6f4; border-radius: 8px; padding: 5px 7px; min-width: 0; }
+#hpv .xkp b { display: block; font-size: 15px; font-weight: 700; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#hpv .xkp span { display: block; font-size: 10px; color: #6b7a76; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#hpv .xkp .cb { color: #2b5f9e; } #hpv .xkp .ck { color: #a65a17; }
+#hpv .xkp .ok { background: #e2f3ea; } #hpv .xkp .ok b { color: #1c6b45; }
+#hpv .xkp .w { background: #fdf1dc; } #hpv .xkp .w b { color: #a3620b; }
+#hpv .xlock { margin: 0 0 8px; padding: 8px 10px; border-radius: 10px; background: #fff7e6; border: 1px solid #f3d9a4; font-size: 12.5px; color: #6b4a10; }
+
+/* panel tab */
+#hpv .xpane { display: none; }
+#hpv .xpane.on { display: block; }
+#hpv .xcard { background: #fff; border: 1px solid #e3ebe8; border-radius: 12px; overflow: hidden; margin-bottom: 10px; }
+#hpv .xsec { display: flex; justify-content: space-between; gap: 8px; padding: 8px 10px 6px; font: 700 10.5px 'IBM Plex Sans', system-ui; color: #6b7a76; letter-spacing: .03em; background: #f6faf8; border-bottom: 1px solid #e8efec; }
+#hpv .xsec span:last-child { font-weight: 500; letter-spacing: 0; text-align: right; }
+#hpv .xemp { margin: 0; padding: 18px 12px; text-align: center; color: #6b7a76; font-size: 12.5px; }
+
+/* bagian asli yang dipindah: jadikan kartu */
+body.hp #hpv section.step { background: #fff !important; border: 1px solid #e3ebe8 !important; border-radius: 12px !important; padding: 10px !important; margin: 0 0 10px !important; box-shadow: none !important; opacity: 1 !important; filter: none !important; pointer-events: auto !important; }
+body.hp #hpv section.step .step-head { margin-bottom: 6px !important; }
+body.hp #hpv section.step .step-head h2 { font-size: 14.5px !important; font-weight: 700 !important; }
+body.hp #hpv section.step .step-badge, body.hp #hpv section.step > .hint { display: none !important; }
+body.hp #hpv .field > span, body.hp #hpv label.field > span { font-size: 11.5px !important; color: #5d6b67 !important; }
+body.hp #hpv input:not([type=checkbox]):not([type=file]), body.hp #hpv select, body.hp #hpv textarea { min-height: 38px !important; border-radius: 8px !important; }
+
+/* daftar bahan ringkas */
+#hpv .xrow { display: grid; grid-template-columns: 22px minmax(0, 1fr) auto; gap: 8px; align-items: center; width: 100%; text-align: left; border: 0; border-bottom: 1px solid #eef3f1; background: #fff; padding: 9px 10px; font: inherit; color: inherit; }
+#hpv .xrow:last-child { border-bottom: 0; }
+#hpv .xrow:active { background: #eef6f2; }
+#hpv .xrow.w { background: #fff6f4; }
+#hpv .xn { width: 22px; height: 22px; border-radius: 50%; background: #0e7c6b; color: #fff; font-size: 11px; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+#hpv .xrow.w .xn { background: #c2410c; }
+#hpv .xnm { min-width: 0; display: flex; flex-direction: column; }
+#hpv .xnm b { font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#hpv .xnm b i { font-weight: 500; color: #9aa6a2; font-style: normal; }
+#hpv .xnm small { font-size: 11.5px; color: #6b7a76; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#hpv .xkk { font-size: 12px; font-weight: 600; color: #34423e; white-space: nowrap; }
+#hpv .xadd { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+#hpv .xbtn { height: 40px; border: 1px solid #dfe7e4; background: #fff; border-radius: 10px; font: 600 13.5px 'IBM Plex Sans', system-ui; color: #0e7c6b; padding: 0 12px; }
+#hpv .xbtn.p { background: #0e7c6b; border-color: #0e7c6b; color: #fff; }
+body.hp #hpv .ps-wrap { margin: 0 0 10px !important; }
+
+/* gizi & cetak */
+body.hp #hpv #xSummary { padding: 10px !important; }
+body.hp #hpv #xSummary .verif { margin-top: 10px !important; }
+body.hp #hpv .xact { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 10px; }
+body.hp #hpv .xact .btn { min-height: 42px !important; width: 100%; font-size: 14px !important; }
+
+/* navigasi bawah */
+#hpv .xnav { position: fixed; left: 10px; right: 10px; bottom: calc(8px + env(safe-area-inset-bottom)); z-index: 20; display: grid; grid-template-columns: repeat(5, 1fr); background: #fff; border: 1px solid #e3ebe8; border-radius: 16px; box-shadow: 0 4px 14px rgba(20,40,35,.10); padding: 5px 0; }
+#hpv .xnav button { border: 0; background: none; display: flex; flex-direction: column; align-items: center; gap: 1px; font: 600 10.5px 'IBM Plex Sans', system-ui; color: #85928e; padding: 3px 0; min-height: 44px; }
+#hpv .xnav button.on { color: #0e7c6b; }
+#hpv .xnav button.lk { opacity: .35; }
+
+/* lembar edit bahan */
+#hpv .xsheet { position: fixed; inset: 0; z-index: 40; }
+#hpv .xsheet[hidden] { display: none; }
+#hpv .xsh-bg { position: absolute; inset: 0; background: rgba(15,30,26,.38); }
+#hpv .xsh-panel { position: absolute; left: 0; right: 0; bottom: 0; max-height: 90vh; max-height: 90dvh; display: flex; flex-direction: column; background: #f6f8f7; border-radius: 16px 16px 0 0; box-shadow: 0 -6px 24px rgba(0,0,0,.15); padding-bottom: env(safe-area-inset-bottom); }
+#hpv .xsh-head { position: relative; display: flex; align-items: center; justify-content: space-between; padding: 14px 12px 8px; }
+#hpv .xsh-grab { position: absolute; left: 50%; top: 5px; width: 38px; height: 4px; border-radius: 2px; background: #cfd8d5; transform: translateX(-50%); }
+#hpv .xsh-head b { font-size: 14px; }
+#hpv .xsh-x { border: 1px solid #dfe7e4; background: #fff; border-radius: 8px; width: 34px; height: 32px; display: flex; align-items: center; justify-content: center; padding: 0; color: #34423e; }
+#hpv .xsh-body { overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 0 10px 6px; flex: 1; }
+#hpv .xsh-body .bahan { margin: 0 !important; background: #fff !important; border: 1px solid #e3ebe8 !important; border-radius: 12px !important; box-shadow: none !important; }
+#hpv .xsh-foot { padding: 8px 10px 10px; }
+#hpv .xsh-foot .xbtn { width: 100%; }
+body.hp.x-sheet-open { overflow: hidden; }
+body.hp #wajibNote { display: none !important; }
+#hpv .xsh-body .bahan-idx { display: none !important; }
+/* PM ringkas ala MPM */
+body.hp #hpv .pm-row[data-id] { padding: 4px 4px 4px 8px !important; gap: 3px 4px !important; }
+body.hp #hpv .pm-row[data-id] > input { min-height: 34px !important; height: 34px; }
+body.hp #hpv .pm-row[data-id] .seg button { min-height: 34px !important; }
+body.hp #hpv .pm-row[data-id] > .akg-sel { min-height: 26px !important; height: 26px; font-size: 12px !important; padding: 0 22px 0 8px !important; color: #6b7a76; border-color: #e8eeeb !important; background-color: #fafcfb !important; }
+body.hp #hpv .pm-table { gap: 3px !important; }
+body.hp #hpv .pm-mpm { margin: 0 0 8px !important; }
+body.hp #hpv .pm-saved-top, body.hp #hpv .pm-chips:empty { font-size: 12px; }
+body.hp #hpv .pm-row[data-id] > .akg-sel { min-height: 30px !important; height: 30px; }
+body.hp #hpv .summary .meter, body.hp #hpv .summary .meter.meter-head { grid-template-columns: minmax(0, .9fr) 62px minmax(0, 1.25fr) 42px 50px !important; font-size: 11.5px !important; }
+body.hp #hpv .summary .meter > span { padding: 5px 3px !important; }
+body.hp #hpv .summary .meter .meter-sub { font-size: 10.5px !important; letter-spacing: -.1px; }
+body.hp #hpv .summary .meter .meter-label { overflow: visible !important; }
+@media (max-width: 345px) {
+  body.hp #hpv .summary .meter, body.hp #hpv .summary .meter.meter-head { grid-template-columns: minmax(0, .8fr) 54px minmax(0, 1.3fr) 36px 44px !important; font-size: 10.5px !important; }
+  body.hp #hpv .summary .meter .meter-sub { font-size: 9.5px !important; }
+  body.hp #hpv .summary .meter .pill { font-size: 9px !important; }
+  body.hp #hpv .summary .meter-head > span { font-size: 8.5px !important; }
+}
+/* kolom tanda tangan lebih besar */
+body.hp #hpv #sigPad { height: 150px !important; width: 100% !important; max-width: none !important; }
+body.hp #hpv .sig-wrap { flex-direction: column !important; gap: 6px !important; }
+body.hp #hpv .sig-side { flex-direction: row !important; justify-content: space-between !important; align-items: center !important; max-width: none !important; }
