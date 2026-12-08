@@ -53,6 +53,7 @@
     <section class="xpane" data-tab="id"></section>
     <section class="xpane" data-tab="pm"></section>
     <section class="xpane" data-tab="bahan">
+      <div id="xMenuBarSlot"></div>
       <div class="xcard"><div class="xsec"><span>BAHAN</span><span>bersih besar / kecil · kkal besar</span></div><div id="xBahan"></div></div>
       <div class="xadd one"><button type="button" id="xAddBahan" class="xbtn p">+ Tambah bahan</button></div>
     </section>
@@ -244,6 +245,7 @@
   document.addEventListener('pointerup', later, true);
   ['#pmTotals', '#giziBadge', '#sumTotal'].forEach(s => { const e = $(s); if (e) new MutationObserver(later).observe(e, { childList: true, subtree: true, characterData: true }); });
   new MutationObserver(later).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+  { const mb = document.getElementById('menuBar'), slot = document.getElementById('xMenuBarSlot'); if (mb && slot) slot.appendChild(mb); }
   render();
   setTimeout(render, 400); setTimeout(render, 1500);
 })();

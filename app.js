@@ -554,7 +554,100 @@
       }));
   }
 
+  /* ---------- MENU KHUSUS: B3 & ALERGI (tombol pembeda) ---------- */
+  const B3_RE = /balita|bumil|busui|ibu hamil|ibu menyusui/i;
+  const MENU_NAMA = { utama: 'Menu utama', b3: 'Menu B3', alergi: 'Menu alergi' };
+  function mk() {
+    if (!state.menuKhusus || typeof state.menuKhusus !== 'object') state.menuKhusus = {};
+    const M = state.menuKhusus;
+    if (!M.aktif) M.aktif = 'utama';
+    M.utama = M.utama || { bahan: null };
+    M.b3 = M.b3 || { on: false, bahan: null, menu: '' };
+    M.alergi = M.alergi || { on: false, bahan: null, menu: '', jenis: '', besar: '', kecil: '' };
+    if (M.aktif !== 'utama' && !M[M.aktif].on) M.aktif = 'utama';
+    return M;
+  }
+  const nMK = v => { const x = num(v); return Number.isNaN(x) ? 0 : x; };
+  function sasaranMenu(m) {
+    const M = mk(), S = state.sasaran || [];
+    if (m === 'b3') return S.filter(s => B3_RE.test(s.nama));
+    if (m === 'alergi') {
+      const ref = g => { const c = S.filter(s => s.porsi === g && nMK(s.jumlah) > 0 && !B3_RE.test(s.nama)).sort((a, b) => nMK(b.jumlah) - nMK(a.jumlah))[0]; return c ? sasaranAkg(c) : undefined; };
+      return ['besar', 'kecil'].map(g => ({ id: 'al-' + g, nama: `Alergi ${M.alergi.jenis || ''} (porsi ${g})`.replace(/\s+/g, ' '), porsi: g, jumlah: String(nMK(M.alergi[g])), akg: ref(g) })).filter(x => nMK(x.jumlah) > 0);
+    }
+    let L = S.map(s => ({ ...s }));
+    if (M.b3.on) L = L.filter(s => !B3_RE.test(s.nama));
+    if (M.alergi.on) ['besar', 'kecil'].forEach(g => {
+      let sisa = nMK(M.alergi[g]);
+      L.filter(s => s.porsi === g).sort((a, b) => nMK(b.jumlah) - nMK(a.jumlah)).forEach(s => { if (sisa <= 0) return; const n = nMK(s.jumlah), k = Math.min(n, sisa); s.jumlah = String(n - k); sisa -= k; });
+    });
+    return L;
+  }
   function calc() {
+    const M = mk();
+    if (M.aktif === 'utama' && !M.b3.on && !M.alergi.on) return calcInti();
+    const real = state.sasaran; state.sasaran = sasaranMenu(M.aktif);
+    try { return calcInti(); } finally { state.sasaran = real; }
+  }
+  function denganMenu(m, fn) {
+    const M = mk(), asal = M.aktif, bahanAsal = state.bahan, menuAsal = state.identitas.menu;
+    const bm = m === asal ? state.bahan : (M[m].bahan || []);
+    M.aktif = m; state.bahan = bm.length ? bm : [{ id: 'kosong', nama: '', besar: porsiInput('gram', ''), kecil: porsiInput('gram', '') }];
+    if (m !== 'utama') state.identitas.menu = M[m].menu || '';
+    try { return fn(); } finally { M.aktif = asal; state.bahan = bahanAsal; state.identitas.menu = menuAsal; }
+  }
+  function gantiMenu(m) {
+    const M = mk(); if (M.aktif === m) return;
+    M[M.aktif].bahan = state.bahan;
+    if (M.aktif !== 'utama') M[M.aktif].menu = M[M.aktif].menu || '';
+    M.aktif = m;
+    let b = M[m].bahan; if (!b || !b.length) b = [{ id: uid(), nama: '', besar: porsiInput('gram', ''), kecil: porsiInput('gram', '') }];
+    state.bahan = b; M[m].bahan = null;
+    renderBahan(); renderMenuBar(); update(); save();
+  }
+  function salinUtama() {
+    const M = mk(); if (M.aktif === 'utama') return;
+    const src = M.utama.bahan || [];
+    state.bahan = JSON.parse(JSON.stringify(src)).map(b => ({ ...b, id: uid(), saranSig: undefined }));
+    if (!state.bahan.length) state.bahan = [{ id: uid(), nama: '', besar: porsiInput('gram', ''), kecil: porsiInput('gram', '') }];
+    renderBahan(); update(); save(); toast('Bahan menu utama disalin. Ganti bahan yang perlu dibedakan.');
+  }
+  function renderMenuBar() {
+    const box = document.getElementById('menuBar'); if (!box) return;
+    const M = mk(), a = M.aktif;
+    const pmB3 = (state.sasaran || []).filter(s => B3_RE.test(s.nama)).reduce((t, s) => t + nMK(s.jumlah), 0);
+    const pmAl = nMK(M.alergi.besar) + nMK(M.alergi.kecil);
+    const tab = (k, lbl) => `<button type="button" class="mb-tab${a === k ? ' on' : ''}" data-mb="${k}">${lbl}</button>`;
+    box.innerHTML = `<div class="mb-tog">
+        <label><input type="checkbox" data-on="b3"${M.b3.on ? ' checked' : ''}> Bedakan menu B3</label>
+        <label><input type="checkbox" data-on="alergi"${M.alergi.on ? ' checked' : ''}> Bedakan menu alergi</label></div>
+      ${M.b3.on || M.alergi.on ? `<div class="mb-tabs">${tab('utama', 'Menu utama')}${M.b3.on ? tab('b3', `B3 · ${fmt(pmB3, 0)} PM`) : ''}${M.alergi.on ? tab('alergi', `Alergi · ${fmt(pmAl, 0)} PM`) : ''}</div>` : ''}
+      ${a === 'b3' ? `<div class="mb-set"><label>Nama menu B3<input type="text" data-mf="menu" value="${esc(M.b3.menu || '')}" placeholder="Contoh: bubur ayam, sayur bayam"></label>
+        <p class="mb-note">PM B3 (balita, ibu hamil, ibu menyusui) diambil otomatis dari kelompok sasaran dan dikeluarkan dari menu utama.</p>
+        <button type="button" class="btn ghost" data-salin>Salin bahan dari menu utama</button></div>` : ''}
+      ${a === 'alergi' ? `<div class="mb-set"><label>Jenis alergi<input type="text" data-mf="jenis" value="${esc(M.alergi.jenis || '')}" placeholder="Contoh: telur, udang"></label>
+        <div class="mb-2"><label>PM porsi besar<input type="number" inputmode="numeric" min="0" data-mf="besar" value="${esc(M.alergi.besar || '')}"></label>
+        <label>PM porsi kecil<input type="number" inputmode="numeric" min="0" data-mf="kecil" value="${esc(M.alergi.kecil || '')}"></label></div>
+        <label>Nama menu alergi<input type="text" data-mf="menu" value="${esc(M.alergi.menu || '')}" placeholder="Contoh: nasi, ayam goreng (tanpa telur)"></label>
+        <p class="mb-note">Jumlah PM alergi dikurangi dari menu utama sesuai porsinya.</p>
+        <button type="button" class="btn ghost" data-salin>Salin bahan dari menu utama</button></div>` : ''}`;
+    box.querySelectorAll('[data-on]').forEach(cb => cb.addEventListener('change', () => {
+      const k = cb.dataset.on; M[k].on = cb.checked;
+      if (!cb.checked && M.aktif === k) gantiMenu('utama');
+      renderMenuBar(); update(); save();
+      if (cb.checked) toast(k === 'b3' ? 'Menu B3 aktif. Pilih tab B3 untuk mengisi bahannya.' : 'Menu alergi aktif. Pilih tab Alergi, isi jenis alergi dan jumlah PM-nya.');
+    }));
+    box.querySelectorAll('[data-mb]').forEach(b => b.addEventListener('click', () => gantiMenu(b.dataset.mb)));
+    box.querySelectorAll('[data-mf]').forEach(inp => inp.addEventListener('input', () => {
+      const f = inp.dataset.mf, t = M[a]; t[f] = f === 'menu' || f === 'jenis' ? inp.value.toUpperCase() : inp.value;
+      update(); save();
+      const tb = box.querySelector('.mb-tab[data-mb="alergi"]'); if (tb) tb.textContent = `Alergi · ${fmt(nMK(M.alergi.besar) + nMK(M.alergi.kecil), 0)} PM`;
+    }));
+    const sb = box.querySelector('[data-salin]'); if (sb) sb.addEventListener('click', salinUtama);
+  }
+  window.TG_renderMenuBar = renderMenuBar;
+
+  function calcInti() {
     const pm = { besar: 0, kecil: 0 };
     state.sasaran.forEach(s => { const n = num(s.jumlah); if (!Number.isNaN(n)) pm[s.porsi] += n; });
     const total = pm.besar + pm.kecil;
@@ -2024,11 +2117,16 @@ ${totalInputsHtml(b)}
   const PCT_KET = '% AKG = persentase kecukupan gizi sehari yang terpenuhi satu porsi, dihitung dari acuan Tabel 2 Juknis MBG 2026 (AKG Permenkes 28/2019; batas bawah target = 20% AKG untuk makan pagi, 30% AKG untuk makan siang); target: makan pagi 20–25%, makan siang 30–35%.';
   const KODE_KET = 'Kode status: ✓ = dalam rentang target (min – maks); ▼ = di bawah batas bawah; ▲ = di atas batas atas; – = acuan belum menetapkan target.';
   function docHtml() {
+    const M = mk();
+    if (!M.b3.on && !M.alergi.on) return docHtmlInti();
+    return denganMenu('utama', () => docHtmlInti()) + ['b3', 'alergi'].filter(m => M[m].on).map(m => denganMenu(m, () => docHtmlInti(m))).join('');
+  }
+  function docHtmlInti(sub) {
     const c = calc();
     const d = state.dok, id = state.identitas;
     const head = `
       <div class="doc-kop"><span class="kop-side">${d.logo ? `<img class="kop-logo" src="${esc(logoAman(d.logo))}" alt="Logo kop" onerror="this.remove()">` : ''}</span><div class="kop-text"><div class="k1">${esc(d.kop1)}</div>${d.kop2 ? `<div class="k2">${esc(d.kop2)}</div>` : ''}</div><span class="kop-side" aria-hidden="true"></span></div>
-      <div class="doc-judul">${esc(d.judul)}</div>`;
+      <div class="doc-judul">${esc(d.judul)}${sub ? `<br><span style="font-size:.85em">${sub === 'b3' ? 'MENU B3 (BALITA, IBU HAMIL, IBU MENYUSUI)' : 'MENU ALERGI' + (mk().alergi.jenis ? ' ' + esc(mk().alergi.jenis) : '')}</span>` : ''}</div>`;
     const foot = n => `<div class="foot"><span>${esc(d.judul ? d.judul.charAt(0) + d.judul.slice(1).toLowerCase() : '')}</span><span>Halaman ${n} dari 2</span></div>`;
 
     const ident = `<dl class="doc-ident">
@@ -2130,10 +2228,10 @@ ${totalInputsHtml(b)}
     const gPm = dPm ? `<div class="doc-chart"><div class="doc-chart-t">Komposisi penerima manfaat per kelompok sasaran</div>${svgImg(dPm, 700, 230, 'Grafik penerima manfaat')}</div>` : '';
     const gAkg = c.rows.some(r => r.nama) ? chartBlock('Grafik % AKG terpenuhi per porsi', chartAkg(c), 'Batang = % AKG sehari yang terpenuhi satu porsi; area hijau = rentang target Tabel 2 Juknis.') : '';
     const gStd = c.rows.some(r => r.nama) ? chartBlock('Grafik kesesuaian standar porsi Juknis (% dari standar)', chartStd(c), 'Garis putus-putus = 100% standar; area hijau = sesuai (90–110%). Tanda › = melebihi skala grafik.') : '';
-    return `<section class="page">${head}${ident}${tabA}${gPm}${bahanTab('besar', 'B', esc(kelompok('besar')))}${bahanTab('kecil', 'C', esc(kelompok('kecil')))}</section>
+    return `<section class="page${sub ? ' page-new' : ''}">${head}${ident}${tabA}${gPm}${bahanTab('besar', 'B', esc(kelompok('besar')))}${bahanTab('kecil', 'C', esc(kelompok('kecil')))}</section>
       <section class="page">${tabD}${tabE}${gAkg}${tabE2}${state.dok && state.dok.stdPdf === false ? '' : tabE3 + gStd}<div class="keep-together">${tabF}${ttd}</div></section>
-      ${lampiranGiziHtml(c)}
-      ${state.dok && state.dok.lampiranSekolah === false ? '' : lampiranSekolahHtml(c)}`;
+      ${sub ? '' : lampiranGiziHtml(c)}
+      ${sub || (state.dok && state.dok.lampiranSekolah === false) ? '' : lampiranSekolahHtml(c)}`;
   }
 
   // perkecil halaman A4 agar pas selebar layar (HP/tablet), tanpa geser ke samping
@@ -2274,6 +2372,7 @@ ${totalInputsHtml(b)}
     } catch (e) { console.error(e); return ''; }
   }
   async function exportPdf(btn, opt) {
+    if (mk().aktif !== 'utama') gantiMenu('utama');
     if (window.GIZI_PREVIEW) { toast('Unduh PDF aktif setelah aplikasi dipasang di Netlify.'); return; }
     const buttons = [btn].filter(Boolean);
     const label = btn ? btn.textContent : '';
@@ -2288,7 +2387,7 @@ ${totalInputsHtml(b)}
       let prev = null;
       [...stage.querySelectorAll('section.page')].forEach(sec => {
         const land = sec.classList.contains('page-land');
-        if (prev && !land) { while (sec.firstChild) prev.appendChild(sec.firstChild); sec.remove(); }
+        if (prev && !land && !sec.classList.contains('page-new')) { while (sec.firstChild) prev.appendChild(sec.firstChild); sec.remove(); }
         else prev = land ? null : sec;
       });
       if (document.fonts && document.fonts.ready) await document.fonts.ready;
@@ -2388,6 +2487,13 @@ ${totalInputsHtml(b)}
       rows.slice(0, 15).forEach((r, i) => { const kg = (r.besar.N || 0) + (r.kecil.N || 0); L.push(`${i + 1}. ${String(r.nama).split(',')[0].trim()}: ${g1(r.besar.H)} / ${g1(r.kecil.H)} g · *total ${fmt(kg, kg < 10 ? 2 : 1)} kg*`); });
       if (rows.length > 15) L.push(`+${rows.length - 15} bahan lainnya (lihat PDF)`);
     }
+    const MK = mk();
+    ['b3', 'alergi'].filter(m => MK[m].on).forEach(m => {
+      const cc = denganMenu(m, calc), rr = (cc.rows || []).filter(r => r.nama);
+      const judul = m === 'b3' ? '*Menu B3*' : `*Menu alergi${MK.alergi.jenis ? ' ' + MK.alergi.jenis.toLowerCase() : ''}*`;
+      L.push('', `${judul} (${fmt(cc.total, 0)} PM)`, `🍽️ ${MK[m].menu || '-'}`);
+      rr.slice(0, 8).forEach((r, i) => { const kg = (r.besar.N || 0) + (r.kecil.N || 0); L.push(`${i + 1}. ${String(r.nama).split(',')[0].trim()}: *${fmt(kg, kg < 10 ? 2 : 1)} kg*`); });
+    });
     L.push('', `✍️ ${id.pic || '-'}`);
     let t = L.join('\n');
     if (t.length > 1000) t = t.slice(0, 990) + '…';
@@ -2415,6 +2521,7 @@ ${totalInputsHtml(b)}
   const FOLDER_BAWAAN = 'https://drive.google.com/drive/folders/1C_N9B3BEDqw7BZnYgfEAKJ8nkyP8gWSc';
   const FOLDER = () => { try { return localStorage.getItem('tg-folder') || FOLDER_BAWAAN; } catch (e) { return FOLDER_BAWAAN; } };
   function tarikData() {
+    if (mk().aktif !== 'utama') gantiMenu('utama');
     if (!cekWajib()) { toast('Isi nama penyusun dan tanda tangan dulu.'); return; }
     const c = calc();
     if (!c.rows.some(r => r.nama)) { toast('Isi bahan dulu sebelum menarik data.'); return; }
@@ -2470,6 +2577,7 @@ ${totalInputsHtml(b)}
 
   /* ---------- export Excel ---------- */
   async function exportExcel(btn) {
+    if (mk().aktif !== 'utama') gantiMenu('utama');
     if (window.GIZI_PREVIEW) { toast('Unduh Excel aktif setelah aplikasi dipasang di Netlify.'); return; }
     if (!window.ExcelJS) { try { delete libCache['vendor/exceljs.min.js']; await loadLib('vendor/exceljs.min.js'); } catch (e) { toast('Modul Excel gagal dimuat: ' + e.message); return; } }
     const buttons = [$('#btnExcel'), $('#btnExcelM')];
@@ -2996,6 +3104,7 @@ ${totalInputsHtml(b)}
     renderStaticValues();
     renderPm();
     renderBahan();
+    renderMenuBar();
     renderTtd();
     update();
   }

@@ -159,3 +159,11 @@ body.hp #hpv .xbrand i{margin-top:3px!important}
 body.hp #hpv .xlogo{margin-right:-1px!important}
 body.hp #hpv .xt1 #xDate{flex:1 1 auto;text-align:center;margin:0!important}
 body.hp #hpv .xt1 .xref{margin-left:0!important}
+body.hp #hpv #xMenuBarSlot .menu-bar{background:#fff;border:1px solid #e3e9e6;border-radius:14px;padding:10px 12px;margin:0 0 10px}
+body.hp #hpv .menu-bar .mb-tog{font-size:12.5px;gap:6px 14px}
+body.hp #hpv .menu-bar .mb-tab{font-size:12px;padding:5px 10px}
+body.hp #hpv .menu-bar .mb-set{padding:8px 10px;gap:6px}
+body.hp #hpv .menu-bar .mb-set label{font-size:11.5px}
+body.hp #hpv .menu-bar .mb-set input{padding:6px 8px}
+body.hp #hpv .menu-bar .mb-note{font-size:11px}
+body.hp #hpv .menu-bar .btn{font-size:12.5px;padding:7px 10px}
