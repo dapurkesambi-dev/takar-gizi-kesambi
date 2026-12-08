@@ -1736,3 +1736,6 @@ body.hp #hpv .sig-btns .btn { min-height: 34px !important; font-size: 12.5px !im
 .menu-bar .mb-2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .menu-bar .mb-note{margin:0;font-size:12px;color:#6b7a75}
 .menu-bar .mb-al{width:100%;border-collapse:collapse;font-size:12.5px;background:#fff}.menu-bar .mb-al th,.menu-bar .mb-al td{border:1px solid #e1e8e5;padding:4px 6px;text-align:left}.menu-bar .mb-al td:nth-child(n+3),.menu-bar .mb-al th:nth-child(n+3){text-align:center}
+.menu-bar .mb-ku select,.menu-bar .mb-ku input{width:100%;box-sizing:border-box;font-size:14px;padding:5px 6px;border:1px solid #cfd8d5;border-radius:6px}
+.menu-bar .mb-ku td small{display:block;font-size:11px;color:#6b7a75;margin-top:2px}
+.menu-bar .mb-ku td:nth-child(3),.menu-bar .mb-ku td:nth-child(4){width:70px}.menu-bar .mb-ku td:nth-child(5){width:30px}
