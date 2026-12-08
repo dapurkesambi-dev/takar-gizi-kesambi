@@ -2457,7 +2457,13 @@ ${totalInputsHtml(b)}
         data: { porsi: { kecil: c.pm.kecil, besar: c.pm.besar, total: c.total },
           menu_item: String(id.menu || '').split(/[,;\n]+/).map(s => s.trim()).filter(Boolean),
           bahan: c.rows.filter(r => r.nama).map(r => ({ nama: r.nama, kode: r.kode || '', kelompok: kelPangan(r.tkpi, r.nama) || '', kecil: sisi(r.kecil), besar: sisi(r.besar) })),   /* kelompok: tambahan 7 Des 2026 (opsional) */
-          per_sekolah: perSekolahPaket(c, r1) } };
+          per_sekolah: perSekolahPaket(c, r1),
+          /* tambahan 8 Des 2026 (opsional): menu B3 / alergi / kurangan menu; data di atas = menu utama saja */
+          menu_khusus: KHUSUS.filter(m => mk()[m].on).map(m => denganMenu(m, () => { const cm = calc(); return { jenis: m, nama: MENU_NAMA[m], menu: mk()[m].menu || '',
+            keterangan: m === 'alergi' ? (mk().alergi.jenis || '') : m === 'kurang' ? mk().kurang.rinci.filter(x => x.sekolah).map(x => x.sekolah + (x.ket ? ' (' + x.ket + ')' : '')).join('; ') : '',
+            porsi: { kecil: cm.pm.kecil, besar: cm.pm.besar, total: cm.total },
+            bahan: cm.rows.filter(r => r.nama).map(r => ({ nama: r.nama, kode: r.kode || '', kelompok: kelPangan(r.tkpi, r.nama) || '', kecil: sisi(r.kecil), besar: sisi(r.besar) })),
+            per_sekolah: perSekolahPaket(cm, r1) }; })) } };
       return 'SPPGDATA:' + btoa(unescape(encodeURIComponent(JSON.stringify(P)))) + ':SPPGEND';
     } catch (e) { console.error(e); return ''; }
   }
