@@ -1702,3 +1702,24 @@ body.hp #hpv .sig-btns .btn { min-height: 34px !important; font-size: 12.5px !im
 
 .tg-link{margin:8px 0;font-size:13px}.tg-link summary{cursor:pointer;color:#0f766e;font-weight:600;padding:4px 0}
 .tg-link input{width:100%;box-sizing:border-box;font-size:16px;padding:8px;border:1px solid #cbd5d1;border-radius:8px;margin:6px 0}
+
+.made-by{background:linear-gradient(135deg,#3FC1A5,#2BA88E);color:#0b2e28;text-align:right;padding:26px 24px 14px;font-size:14px;border-radius:14px;margin:18px 16px 0}
+.made-by b{font-weight:700}
+@media print{.made-by{display:none}}
+
+.brand > div{display:flex;flex-direction:column;align-items:flex-start;line-height:1.1}
+.brand .brand-by{font-size:10.5px;color:#8a9692;font-weight:500}
+.brand .brand-by{font-size:9px!important;color:#000!important;background:none!important;padding:0!important;border:0!important;opacity:.75}
+.brand .brand-mark{width:40px!important;height:40px!important}
+.brand h1{line-height:1;margin:0}
+.brand .brand-by{line-height:1;margin-top:1px!important}
+.brand > div{gap:0!important;row-gap:0!important}
+.brand .brand-by{margin-top:-2px!important}
+.brand .brand-by{margin-top:2px!important}
+.brand .brand-by{margin-top:4px!important}
+.brand{gap:10px}
+
+.std-2 th.sb{color:#2a5d9f}.std-2 th.sk{color:#a5641c}
+.std-2 td:nth-child(n+2),.std-2 th{text-align:center}
+.std-2 td:nth-child(4){border-right:2px solid #e3e8e6}
+.std-lamp{display:flex;gap:8px;align-items:center;margin-top:8px;font-size:13px;font-weight:600}

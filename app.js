@@ -1874,9 +1874,12 @@ ${totalInputsHtml(b)}
     kelBox.innerHTML = ks.length ? `<h4 class="mini-h">Per kelompok sasaran</h4><table class="kel-t"><thead><tr><th></th>${NUTR.map(n => `<th title="${n.label}">${({ energi: 'Energi', protein: 'Prot.', lemak: 'Lemak', karbo: 'Karbo', serat: 'Serat' })[n.key] || n.label}</th>`).join('')}</tr></thead><tbody>${ks.map(k => `
       <tr><td>${esc(k.nama)} <small title="${k.waktu === 'pagi' ? 'makan pagi 20–25% AKG' : 'makan siang 30–35% AKG'}">${fmt(k.pm, 0)} PM · ${k.waktu === 'pagi' ? '20–25%' : '30–35%'}</small></td>${k.st.map((x, i) => `<td class="st-${x}" title="${NUTR[i].label}: ${x === 'NA' ? 'tanpa target' : `${x.toLowerCase()} (target ${fmt(k.min[i], NUTR[i].dec)}–${fmt(k.max[i], NUTR[i].dec)} ${NUTR[i].unit})`}">${ST1[x]}</td>`).join('')}</tr>`).join('')}</tbody></table>
       <p class="mini-note">✓ sesuai · ↓ kurang · ↑ lebih, terhadap acuan Tabel 2 kelompok itu sendiri.</p>` : '';
+    const ikut = !(state.dok && state.dok.stdPdf === false);
     stdBox.innerHTML = `<h4 class="mini-h">Standar porsi Juknis <small>(gram per porsi)</small></h4><table class="kel-t std-t"><thead><tr><th></th><th>Menu</th><th>Standar</th><th></th></tr></thead><tbody>${c.standar[g].filter(x => x.std || x.akt).map(x => `
       <tr><td>${x.label}<small>${esc(x.bahan)}</small></td><td>${fmt(x.g, 0)} g</td><td>${fmt(x.gStd, 0)} g</td><td class="st-${x.st === 'TAMBAHAN' ? 'NA' : x.st}">${{ SESUAI: '✓', KURANG: '↓', LEBIH: '↑', TAMBAHAN: '+', NA: '–' }[x.st]}</td></tr>`).join('')}</tbody></table>
-      <p class="mini-note">Berat bersih. Standar Gambar 11–17 Juknis, rata-rata tertimbang PM, toleransi ±10%. Bumbu dan gula tidak dihitung.</p>`;
+      <p class="mini-note">Berat bersih. Standar Gambar 11–17 Juknis, rata-rata tertimbang PM, toleransi ±10%. Bumbu dan gula tidak dihitung.</p>
+      <label class="ps-lamp std-lamp"><input type="checkbox" class="stdPdfCk"${ikut ? ' checked' : ''}> Masukkan standar porsi ke PDF</label>`;
+    stdBox.querySelector('.stdPdfCk').addEventListener('change', e => { state.dok.stdPdf = e.target.checked; save(); document.querySelectorAll('.stdPdfCk').forEach(x => { x.checked = e.target.checked; }); toast(e.target.checked ? 'Standar porsi (tabel E.3 + grafik) ikut di PDF.' : 'Standar porsi tidak dimasukkan ke PDF.'); });
     meters.innerHTML = '<div class="meter meter-head"><span>Zat gizi</span><span>Nilai</span><span>Target</span><span>Selisih</span><span>Status</span></div>' + c.verif[g].map(v => {
       const top = Math.max((v.max || 0) * 1.45, v.total * 1.08, 1);
       const pct = x => Math.max(0, Math.min(100, x / top * 100));
@@ -2126,7 +2129,7 @@ ${totalInputsHtml(b)}
     const gAkg = c.rows.some(r => r.nama) ? chartBlock('Grafik % AKG terpenuhi per porsi', chartAkg(c), 'Batang = % AKG sehari yang terpenuhi satu porsi; area hijau = rentang target Tabel 2 Juknis.') : '';
     const gStd = c.rows.some(r => r.nama) ? chartBlock('Grafik kesesuaian standar porsi Juknis (% dari standar)', chartStd(c), 'Garis putus-putus = 100% standar; area hijau = sesuai (90–110%). Tanda › = melebihi skala grafik.') : '';
     return `<section class="page">${head}${ident}${tabA}${gPm}${bahanTab('besar', 'B', esc(kelompok('besar')))}${bahanTab('kecil', 'C', esc(kelompok('kecil')))}</section>
-      <section class="page">${tabD}${tabE}${gAkg}${tabE2}${tabE3}${gStd}<div class="keep-together">${tabF}${ttd}</div></section>
+      <section class="page">${tabD}${tabE}${gAkg}${tabE2}${state.dok && state.dok.stdPdf === false ? '' : tabE3 + gStd}<div class="keep-together">${tabF}${ttd}</div></section>
       ${lampiranGiziHtml(c)}
       ${state.dok && state.dok.lampiranSekolah === false ? '' : lampiranSekolahHtml(c)}`;
   }

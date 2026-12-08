@@ -138,3 +138,24 @@ body.hp #hpv .field:has(input[type="date"]){display:flex!important;align-items:c
 body.hp #hpv .field:has(input[type="date"]) > label,body.hp #hpv .field:has(input[type="date"]) > span{flex:0 0 auto;margin:0;width:auto!important;font-weight:600}
 body.hp #hpv .field:has(input[type="date"]) input[type="date"]{flex:1 1 auto;width:auto;border:0!important;background:transparent!important;box-shadow:none!important;padding:10px 0;text-align:right;font-weight:600;color:#0f3d36}
 body.hp #hpv .field:has(input[type="date"]) input[type="date"]::-webkit-date-and-time-value{text-align:right}
+
+body.hp #hpv .xt1 .xref{margin-left:auto;margin-right:6px}
+body.hp #hpv .xt1 .xref + .xmenu{margin-left:0}
+
+body.hp>.made-by{display:none}
+body.hp #hpv .xmade{margin:14px 12px 110px;padding:20px 14px 10px;font-size:12.5px;border-radius:12px}
+body.hp .made-by:not(.xmade){display:none!important}
+
+body.hp #hpv .xbrand{display:flex;flex-direction:column;line-height:1.05}
+body.hp #hpv .xbrand i{font-style:normal;font-size:9.5px;font-weight:500;color:#8a9692;margin-top:2px;white-space:nowrap}
+body.hp #hpv .xbrand i{font-size:8px!important;color:#000!important;background:none!important;opacity:.75}
+body.hp #hpv .xbrand{line-height:1}
+body.hp #hpv .xbrand b{line-height:1}
+body.hp #hpv .xbrand i{font-size:6.5px!important;margin-top:0!important;line-height:1;letter-spacing:.1px}
+body.hp #hpv .xlogo{width:34px;height:34px;border-radius:9px;margin-right:8px;flex:0 0 auto}
+body.hp #hpv .xlogo{margin-right:-4px}
+body.hp #hpv .xlogo{margin-right:10px!important}
+body.hp #hpv .xbrand i{margin-top:3px!important}
+body.hp #hpv .xlogo{margin-right:-1px!important}
+body.hp #hpv .xt1 #xDate{flex:1 1 auto;text-align:center;margin:0!important}
+body.hp #hpv .xt1 .xref{margin-left:0!important}
