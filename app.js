@@ -2466,7 +2466,7 @@ ${totalInputsHtml(b)}
   /* ---------- export Excel ---------- */
   async function exportExcel(btn) {
     if (window.GIZI_PREVIEW) { toast('Unduh Excel aktif setelah aplikasi dipasang di Netlify.'); return; }
-    if (!window.ExcelJS) { toast('Modul Excel belum termuat. Coba lagi sebentar.'); return; }
+    if (!window.ExcelJS) { try { delete libCache['vendor/exceljs.min.js']; await loadLib('vendor/exceljs.min.js'); } catch (e) { toast('Modul Excel gagal dimuat: ' + e.message); return; } }
     const buttons = [$('#btnExcel'), $('#btnExcelM')];
     buttons.forEach(b => { b.disabled = true; });
     try {
