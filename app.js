@@ -573,6 +573,11 @@
     if (m === 'b3') return S.filter(s => B3_RE.test(s.nama));
     if (m === 'alergi') {
       const ref = g => { const c = S.filter(s => s.porsi === g && nMK(s.jumlah) > 0 && !B3_RE.test(s.nama)).sort((a, b) => nMK(b.jumlah) - nMK(a.jumlah))[0]; return c ? sasaranAkg(c) : undefined; };
+      if (Array.isArray(M.alergi.rinci) && M.alergi.rinci.length) {
+        const out = [];
+        M.alergi.rinci.forEach((a, i) => ['besar', 'kecil'].forEach(g => { if (a[g] > 0) out.push({ id: `al-${i}-${g}`, nama: `${a.sekolah} — alergi ${a.jenis.toLowerCase()}`, porsi: g, jumlah: String(a[g]), akg: ref(g) }); }));
+        return out;
+      }
       return ['besar', 'kecil'].map(g => ({ id: 'al-' + g, nama: `Alergi ${M.alergi.jenis || ''} (porsi ${g})`.replace(/\s+/g, ' '), porsi: g, jumlah: String(nMK(M.alergi[g])), akg: ref(g) })).filter(x => nMK(x.jumlah) > 0);
     }
     let L = S.map(s => ({ ...s }));
@@ -585,7 +590,7 @@
   }
   function calc() {
     const M = mk();
-    if (M.aktif === 'utama' && !M.b3.on && !M.alergi.on) return calcInti();
+    if (M._kunci || (M.aktif === 'utama' && !M.b3.on && !M.alergi.on)) return calcInti();
     const real = state.sasaran; state.sasaran = sasaranMenu(M.aktif);
     try { return calcInti(); } finally { state.sasaran = real; }
   }
@@ -594,7 +599,9 @@
     const bm = m === asal ? state.bahan : (M[m].bahan || []);
     M.aktif = m; state.bahan = bm.length ? bm : [{ id: 'kosong', nama: '', besar: porsiInput('gram', ''), kecil: porsiInput('gram', '') }];
     if (m !== 'utama') state.identitas.menu = M[m].menu || '';
-    try { return fn(); } finally { M.aktif = asal; state.bahan = bahanAsal; state.identitas.menu = menuAsal; }
+    const sasAsal = state.sasaran, kunciAsal = M._kunci;
+    if (!kunciAsal) { state.sasaran = sasaranMenu(m).filter(x => nMK(x.jumlah) > 0); M._kunci = true; }
+    try { return fn(); } finally { M.aktif = asal; state.bahan = bahanAsal; state.identitas.menu = menuAsal; state.sasaran = sasAsal; M._kunci = kunciAsal; }
   }
   function gantiMenu(m) {
     const M = mk(); if (M.aktif === m) return;
@@ -625,7 +632,12 @@
       ${a === 'b3' ? `<div class="mb-set"><label>Nama menu B3<input type="text" data-mf="menu" value="${esc(M.b3.menu || '')}" placeholder="Contoh: bubur ayam, sayur bayam"></label>
         <p class="mb-note">PM B3 (balita, ibu hamil, ibu menyusui) diambil otomatis dari kelompok sasaran dan dikeluarkan dari menu utama.</p>
         <button type="button" class="btn ghost" data-salin>Salin bahan dari menu utama</button></div>` : ''}
-      ${a === 'alergi' ? `<div class="mb-set"><label>Jenis alergi<input type="text" data-mf="jenis" value="${esc(M.alergi.jenis || '')}" placeholder="Contoh: telur, udang"></label>
+      ${a === 'alergi' && Array.isArray(M.alergi.rinci) && M.alergi.rinci.length ? `<div class="mb-set"><b style="font-size:13px">Data alergi dari PDF MPM</b>
+        <table class="mb-al"><thead><tr><th>Sekolah</th><th>Alergi</th><th>Besar</th><th>Kecil</th></tr></thead><tbody>${M.alergi.rinci.map(x => `<tr><td>${esc(x.sekolah)}</td><td>${esc(x.jenis.toLowerCase())}</td><td>${x.besar || ''}</td><td>${x.kecil || ''}</td></tr>`).join('')}</tbody></table>
+        <label>Nama menu alergi<input type="text" data-mf="menu" value="${esc(M.alergi.menu || '')}" placeholder="Contoh: nasi, ayam goreng (tanpa telur)"></label>
+        <p class="mb-note">Jumlah PM alergi dikurangi dari menu utama sesuai porsinya.</p>
+        <button type="button" class="btn ghost" data-salin>Salin bahan dari menu utama</button></div>` : ''}
+      ${a === 'alergi' && !(Array.isArray(M.alergi.rinci) && M.alergi.rinci.length) ? `<div class="mb-set"><label>Jenis alergi<input type="text" data-mf="jenis" value="${esc(M.alergi.jenis || '')}" placeholder="Contoh: telur, udang"></label>
         <div class="mb-2"><label>PM porsi besar<input type="number" inputmode="numeric" min="0" data-mf="besar" value="${esc(M.alergi.besar || '')}"></label>
         <label>PM porsi kecil<input type="number" inputmode="numeric" min="0" data-mf="kecil" value="${esc(M.alergi.kecil || '')}"></label></div>
         <label>Nama menu alergi<input type="text" data-mf="menu" value="${esc(M.alergi.menu || '')}" placeholder="Contoh: nasi, ayam goreng (tanpa telur)"></label>
@@ -1051,6 +1063,19 @@
     }
     const list = Object.values(grup);
     if (!list.length) { toast('PDF MPM tidak berisi penerima manfaat untuk hari ini.'); return; }
+    // data alergi per sekolah dari paket MPM v2 (tanpa nama anak)
+    const alergiRinci = [];
+    for (const s of h.sekolah || []) {
+      if (s.libur || s.nonaktif || !Array.isArray(s.alergi)) continue;
+      s.alergi.forEach(a => { const b = +a.besar || 0, k = +a.kecil || 0; if (b + k > 0) alergiRinci.push({ sekolah: s.nama, jenis: String(a.jenis || '').toUpperCase(), besar: b, kecil: k }); });
+    }
+    { const MK = mk();
+      if (alergiRinci.length) {
+        MK.alergi.on = true; MK.alergi.rinci = alergiRinci;
+        MK.alergi.jenis = [...new Set(alergiRinci.map(a => a.jenis))].join(', ');
+        MK.alergi.besar = String(alergiRinci.reduce((t, a) => t + a.besar, 0)); MK.alergi.kecil = String(alergiRinci.reduce((t, a) => t + a.kecil, 0));
+      } else if (MK.alergi.rinci) { MK.alergi.rinci = null; }
+    }
     state.sasaran = list.map(g => ({ id: uid(), nama: g.porsi === 'kecil' && /^(Guru|SMA|SMP|Ibu)/.test(g.nama) ? g.nama + ' (porsi kecil)' : g.nama, akg: guessAkg(g.nama), porsi: g.porsi, jumlah: String(g.jumlah) }));
     state.mpm = { tanggal: h.tanggal, hari: h.hari, dibuat: P.dibuat, periode: P.periode, versi: P.versi, total: h.total, kecil: h.kecil, besar: h.besar, rinci, grup: list.map(g => ({ nama: g.nama, porsi: g.porsi, jumlah: g.jumlah, sek: g.sek })) };
     if (h.tanggal) state.identitas.tanggal = h.tanggal;
