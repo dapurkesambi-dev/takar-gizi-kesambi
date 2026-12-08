@@ -1088,7 +1088,7 @@
     });
   }
 
-  function hitungSeimbang(c, hanyaId) {
+  function hitungSeimbang(c, hanyaId, stabil) {
     // variabel: pengali per bahan (mode total: 1 pengali untuk kedua porsi; mode per porsi: 1 per porsi)
     const W = [2, 1.5, 1, 1, 0.6];
     const target = {}, aktif = {};
@@ -1136,7 +1136,7 @@
     // supaya menekan "Pakai" berulang kali tidak terus mengecilkan/membesarkan takaran
     // saran per kartu (hanyaId): batas mutlak 70%–150% standar Juknis dan tanpa tarikan ke angka sekarang,
     // sehingga saran yang keluar sama berapa pun angka yang sedang diketik
-    const sendiri = !!hanyaId;
+    const sendiri = !!hanyaId || !!stabil;
     const lo = vars.map(v => v.std && v.H ? (sendiri ? 0.7 * v.std / v.H : Math.min(1, 0.7 * v.std / v.H)) : 0.85);
     const hi = vars.map(v => v.std && v.H ? (sendiri ? 1.5 * v.std / v.H : Math.max(1, 1.5 * v.std / v.H)) : 1.2);
     const REG = sendiri ? 0 : 1;
@@ -1150,6 +1150,7 @@
       const t = prediksi(mm); let L = 0;
       ['besar', 'kecil'].forEach(g => { if (!aktif[g]) return; for (let i = 0; i < 5; i++) { const T = target[g][i]; if (!T) continue; const v = c.verif[g][i], x = t[g][i]; const luar = x < v.min ? (v.min - x) / T : x > v.max ? (x - v.max) / T : 0; const d = (x - T) / T; L += W[i] * (4 * luar * luar + 0.3 * d * d); } });
       mm.forEach(v => { L += REG * 0.02 * (v - 1) * (v - 1); });
+      if (stabil) mm.forEach((v, j) => { const q = vars[j].std && vars[j].H ? v * vars[j].H / vars[j].std - 1 : 0; L += 0.01 * q * q; });
       return L;
     };
     // penurunan gradien sederhana dengan batas
@@ -1166,7 +1167,7 @@
           kontrib.forEach(x => { if (x.g === g) grad[x.vi] += d * x.base * x.coef[i]; });
         }
       });
-      m.forEach((v, j) => { grad[j] += REG * 0.04 * (v - 1); });
+      m.forEach((v, j) => { grad[j] += REG * 0.04 * (v - 1); if (stabil && vars[j].std && vars[j].H) grad[j] += 0.02 * (v * vars[j].H / vars[j].std - 1) * vars[j].H / vars[j].std; });
       const coba = m.map((v, j) => Math.min(hi[j], Math.max(lo[j], v - lr * grad[j])));
       const L1 = loss(coba);
       if (L1 <= L0) { coba.forEach((v, j) => { m[j] = v; }); L0 = L1; lr *= 1.1; } else lr *= 0.5;
@@ -1323,8 +1324,9 @@
     const isi = x => { const bb = state.bahan.find(y => y.id === x.id); if (!bb) return true; return bb.cara === 'total' ? num(bb.total && bb.total.nilai) > 0 : ['besar', 'kecil'].some(g => num(bb[g] && bb[g].nilai) > 0); };
     const belum = c.rows.filter(x => x.nama && x.tkpi && kelPangan(x.tkpi, x.nama) && !isi(x)).length;
     if (belum) return { teks: `Saran penyesuaian muncul setelah ${belum} bahan lain diisi takarannya`, ok: true, info: true };
-    const R = hitungSeimbang(c, r.id);
-    if (!R || !R.vars.length) return null;
+    if (!c._seimbang) c._seimbang = hitungSeimbang(c, null, true) || { vars: [] };
+    const R = { vars: c._seimbang.vars.filter(v => v.id === r.id) };
+    if (!R.vars.length) return null;
     const v0 = R.vars[0];
     if (v0.cara === 'total') {
       const beda = Math.abs(v0.baru / (v0.lama || 1) - 1) > 0.03 || (v0.rasioBaru != null && Math.abs(v0.rasioBaru - (v0.rasioLama || 0)) > 3);
@@ -1335,7 +1337,7 @@
     }
     const ubah = R.vars.filter(v => Math.abs(v.baru / (num(b[v.cara].nilai) || 1) - 1) > 0.03);
     if (!ubah.length) return { teks: '✓ Takaran bahan ini sudah pas dengan target gizi', ok: true };
-    return { teks: 'Saran: ' + R.vars.map(v => `${v.cara} <b>${v.baru} g</b> <small>(${num(b[v.cara].nilai)} g)</small>`).join(' · '), sumber: 'seimbang gizi',
+    return { teks: 'Saran: ' + R.vars.map(v => `${v.cara} <b>${v.baru} g</b> <small>(sekarang ${num(b[v.cara].nilai)} g)</small>`).join(' · '), sumber: 'seimbang gizi',
       pakai: () => { R.vars.forEach(v => { b[v.cara].nilai = String(v.baru); }); } };
   }
   let saranT = 0;
@@ -1352,7 +1354,7 @@
         el.hidden = false; el.classList.toggle('ok', !!S.ok && !S.info); el.classList.toggle('info', !!S.info);
         el.innerHTML = `<span>${S.teks}</span>${S.pakai ? ` <button type="button" class="saran-pakai" title="Isi takaran dengan saran ini (${S.sumber})">Pakai</button>` : ''}`;
         const btn = el.querySelector('.saran-pakai');
-        if (btn) btn.addEventListener('click', () => { simpanUndo('saran ' + r.nama); const bb = state.bahan.find(x => x.id === r.id); const prev = bb ? JSON.stringify({ cara: bb.cara, total: bb.total, besar: bb.besar, kecil: bb.kecil }) : null; const modeLama = bb ? [bb.cara, bb.besar && bb.besar.mode, bb.kecil && bb.kecil.mode].join() : ''; S.pakai(); if (bb) { if (S.sumber === 'seimbang gizi') bb.saranSig = sigTakaran(bb); }
+        if (btn) btn.addEventListener('click', () => { simpanUndo('saran ' + r.nama); const bb = state.bahan.find(x => x.id === r.id); const prev = bb ? JSON.stringify({ cara: bb.cara, total: bb.total, besar: bb.besar, kecil: bb.kecil }) : null; const modeLama = bb ? [bb.cara, bb.besar && bb.besar.mode, bb.kecil && bb.kecil.mode].join() : ''; S.pakai(); if (bb) bb.saranSig = sigTakaran(bb);
           // isi kotak di kartu ini saja (tanpa menggambar ulang semua kartu) supaya layar tidak berkedip
           if (bb && modeLama === [bb.cara, bb.besar && bb.besar.mode, bb.kecil && bb.kecil.mode].join()) {
             const set = (sel, v) => { const e = card.querySelector(sel); if (e && v != null) e.value = v; };
