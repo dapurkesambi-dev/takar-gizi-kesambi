@@ -4,7 +4,7 @@
  "description": "Takaran bahan & gizi per porsi SPPG",
  "start_url": "./",
  "display": "standalone",
- "background_color": "#0B1F3A",
+ "background_color": "#FFFFFF",
  "theme_color": "#0E7C6B",
  "icons": [
   {
