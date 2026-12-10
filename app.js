@@ -2615,7 +2615,8 @@ ${totalInputsHtml(b)}
     document.body.appendChild(m); return m;
   }
   const FOLDER_BAWAAN = 'https://drive.google.com/drive/folders/1C_N9B3BEDqw7BZnYgfEAKJ8nkyP8gWSc';
-  const FOLDER = () => { try { return localStorage.getItem('tg-folder') || FOLDER_BAWAAN; } catch (e) { return FOLDER_BAWAAN; } };
+  const PUSAT = () => (window.FolderPusat && FolderPusat.link('takargizi')) || ''; // FOLDER-PUSAT
+  const FOLDER = () => { if (PUSAT()) return PUSAT(); try { return localStorage.getItem('tg-folder') || FOLDER_BAWAAN; } catch (e) { return FOLDER_BAWAAN; } };
   function tarikData() {
     if (mk().aktif !== 'utama') gantiMenu('utama');
     if (!cekWajib()) { toast('Isi nama penyusun dan tanda tangan dulu.'); return; }
@@ -2625,9 +2626,10 @@ ${totalInputsHtml(b)}
       <div class="tg-note">Setelah kamu menyetujui <b>tarik data</b>, laporan PDF otomatis <b>terekap ke Google Drive</b>.<br>Kalau ada perbaikan, lakukan <b>tarik data ulang</b> — sistem hanya mengambil <b>laporan terakhir</b> yang diinput (versi sebelumnya diberi label ARSIP).</div>
       <div class="tg-file">📄 ${esc(namaFile())}.pdf</div>
       ${GS_URL() ? '<label class="tg-ck"><input type="checkbox" id="tgAr" checked> Arsipkan ke Google Drive</label>' : '<div class="tg-st no"><b>Google Drive belum disambungkan</b><small>Isi TG_GS_URL di config.js dengan URL Apps Script TakarGizi.</small></div><input type="checkbox" id="tgAr" hidden>'}
-      <details class="tg-link"><summary>📁 Folder Google Drive tujuan${FOLDER() === FOLDER_BAWAAN ? ' (bawaan)' : ''}</summary>
-        <input type="url" id="tgUrl" placeholder="Tempel link folder https://drive.google.com/drive/folders/…" value="${esc(FOLDER())}">
-        <button type="button" class="btn ghost" id="tgUrlSave">Simpan folder</button></details>
+      <details class="tg-link"><summary>📁 Folder Google Drive tujuan ${PUSAT() ? '🔒 diatur oleh Kepala SPPG' : (FOLDER() === FOLDER_BAWAAN ? '(bawaan)' : '')}</summary>
+        <input type="url" id="tgUrl" readonly style="background:#f3f4f6" value="${esc(FOLDER())}">
+        <small>${PUSAT() ? '📁 ' + esc(FolderPusat.nama('takargizi') || 'Folder Drive') + ' · diambil otomatis dari Agen Rekap' : 'Folder belum diterima dari Kepala SPPG (periksa internet); sementara memakai folder terakhir.'}</small>
+        <button type="button" class="btn ghost" id="tgUrlSave" hidden>Simpan folder</button></details>
       <label class="tg-ck"><input type="checkbox" id="tgDl"${GS_URL() ? '' : ' checked'}> Unduh PDF ke perangkat ini</label>
       <div class="tg-act"><button type="button" class="btn ghost" data-x>Batal</button><button type="button" class="btn primary" id="tgGo">Setuju &amp; tarik data</button></div>`);
     m.querySelector('[data-x]').onclick = () => m.remove();

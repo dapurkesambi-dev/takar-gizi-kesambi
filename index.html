@@ -232,7 +232,16 @@
 <script src="config.js?v=20261208zy"></script>
 <script src="data.js"></script>
 <script src="vendor/exceljs.min.js" defer></script>
-<script src="app.js?v=20261208zy"></script>
+<script>/* FOLDER-PUSAT (10 Des 2026): folder Drive diatur Kepala SPPG di sheet Config Agen Rekap, diambil otomatis */
+(function(){var U='https://script.google.com/macros/s/AKfycbxzBprn2PYhrfFA5vBcS1NASFiEwSih61YuZD_FE1dW5bOqaw7CUfY0vFOULjAalOdMog/exec',K='folder-pusat';
+window.FolderPusat={data:function(){try{return JSON.parse(localStorage.getItem(K)||'null')}catch(e){return null}},
+id:function(k){var o=this.data();return(o&&o.folder&&o.folder[k])||''},
+link:function(k){var i=this.id(k);return i?'https://drive.google.com/drive/folders/'+i:''},
+nama:function(k){var o=this.data();return(o&&o.info&&o.info[k]&&o.info[k].nama)||''},
+segarkan:function(){if(!window.fetch)return Promise.resolve(null);return fetch(U+'?aksi=folder&t='+Date.now()).then(function(r){return r.json()}).then(function(o){if(o&&o.ok&&o.folder){try{localStorage.setItem(K,JSON.stringify(o))}catch(e){}try{document.dispatchEvent(new Event('folderpusat'))}catch(e){}}return o}).catch(function(){return null})}};
+window.FolderPusat.segarkan();})();</script>
+
+<script src="app.js?v=20261210fp"></script>
 <script src="tampilan.js?v=20261208zy"></script>
 <script src="hp.js?v=20261208zy"></script>
 <script>
